@@ -1,38 +1,41 @@
 #!make
-include .env
+-include .env
 
-IMAGE_VERSION ?= latest
+ENVIRONMENT := $(or $(strip $(ENVIRONMENT)),local)
+DOCKER_NAME := $(or $(strip $(DOCKER_NAME)),laporwarga)
+IMAGE_VERSION := $(or $(strip $(IMAGE_VERSION)),latest)
+FE_REPO := $(or $(strip $(FE_REPO)),git@github.com:HIMA-IF-UBSI-Sukabumi/laporwarga-fe.git)
+FE_BRANCH := $(or $(strip $(FE_BRANCH)),main)
 
 export IMAGE_VERSION
 
+COMPOSE_FILE := docker-compose.$(ENVIRONMENT).yaml
+
+.PHONY: ps sync-web serve down logs shell-app shell-web docker-build-app docker-build-web
+
 ps:
-	@if [ "$(ENVIRONMENT)" = "local" ]; then \
-		docker compose -f docker-compose.local.yaml -p ${DOCKER_NAME} ps; \
-	else \
-		docker compose -f docker-compose.production.yaml -p ${DOCKER_NAME} ps; \
-	fi
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) ps
+
+sync-web:
+	git subtree pull --prefix=files/web $(FE_REPO) $(FE_BRANCH) --squash
 
 serve:
-	@if [ "$(ENVIRONMENT)" = "local" ]; then \
-		docker compose -f docker-compose.local.yaml -p ${DOCKER_NAME} up -d; \
-	else \
-		docker compose -f docker-compose.production.yaml -p ${DOCKER_NAME} up -d; \
-	fi
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) up -d --build
 
 down:
-	@if [ "$(ENVIRONMENT)" = "local" ]; then \
-		docker compose -f docker-compose.local.yaml -p ${DOCKER_NAME} down; \
-	else \
-		docker compose -f docker-compose.production.yaml -f docker-compose.util.yaml -p ${DOCKER_NAME} down; \
-	fi
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) down
 
-shell:
-	@if [ "$(ENVIRONMENT)" = "local" ]; then \
-		docker compose -f docker-compose.local.yaml -p ${DOCKER_NAME} exec -it web sh; \
-	else \
-		docker compose -f docker-compose.production.yaml -p ${DOCKER_NAME} exec -it fpm sh; \
-	fi
+logs:
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) logs -f
+
+shell-app:
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec -it app sh
+
+shell-web:
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec -it web sh
+
+docker-build-app:
+	docker build -f ops/$(ENVIRONMENT)/Dockerfile -t laporwarga/app:$(IMAGE_VERSION) .
 
 docker-build-web:
-	docker build --build-arg IMAGE_VERSION=${IMAGE_VERSION} -f ops/${ENVIRONMENT}/Dockerfile -t laporwarga/web:${IMAGE_VERSION} .
-
+	docker build -f ops/$(ENVIRONMENT)/web.Dockerfile -t laporwarga/web:$(IMAGE_VERSION) .

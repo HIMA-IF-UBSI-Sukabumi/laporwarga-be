@@ -13,11 +13,12 @@ describe('App (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.setGlobalPrefix('api');
     await app.init();
   });
 
-  it('/health (GET)', async () => {
-    const res = await request(app.getHttpServer()).get('/health').expect(200);
+  it('/api/health (GET)', async () => {
+    const res = await request(app.getHttpServer()).get('/api/health').expect(200);
     expect(['ok', 'degraded']).toContain(res.body.status);
     expect(['up', 'down']).toContain(res.body.checks?.database);
     expect(typeof res.body.uptimeSeconds).toBe('number');
