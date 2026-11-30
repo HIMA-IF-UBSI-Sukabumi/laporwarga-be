@@ -1,27 +1,35 @@
 # Hexagonal Architecture (Ports & Adapters)
 
-This project follows **Hexagonal Architecture** organized by feature module under `src/modules/`.
+This project follows **Hexagonal Architecture** organized by feature module under `src/modules/`, alongside a React frontend under `files/web/` and Docker/Nginx orchestration under `ops/`.
 
 ## Directory Structure
 
 ```text
-src/
-├── main.ts
-├── app.module.ts
-├── shared/
-│   ├── domain/
-│   │   └── domain-error.ts              # Framework-agnostic domain errors
-│   └── infrastructure/
-│       └── http/
-│           └── domain-exception.filter.ts
-└── modules/
-    └── <feature>/                       # e.g. health, reports, users
-        ├── domain/                      # Entities, Value Objects, Domain Errors, Outbound Ports
-        ├── application/                 # Use Cases (orchestrate domain + ports)
-        ├── infrastructure/
-        │   ├── adapters/                # Outbound Adapters (DB repositories, external clients)
-        │   └── http/                    # Inbound Adapters (NestJS Controllers, request/response DTOs)
-        └── <feature>.module.ts          # NestJS DI wiring (binds Port tokens -> Adapters)
+.
+├── files/web/                           # React + Vite frontend
+├── ops/
+│   ├── local/                           # Local Dockerfiles & Nginx dev reverse proxy
+│   └── production/                      # Production multi-stage Dockerfiles & Nginx config
+├── src/
+│   ├── main.ts                          # Bootstrap & global `/api` prefix
+│   ├── app.module.ts                    # Root composition module
+│   ├── shared/
+│   │   ├── domain/
+│   │   │   └── domain-error.ts          # Framework-agnostic domain errors
+│   │   └── infrastructure/
+│   │       ├── database/
+│   │       │   └── database.module.ts   # Global Drizzle + PostgreSQL connection
+│   │       └── http/
+│   │           └── domain-exception.filter.ts
+│   └── modules/
+│       └── <feature>/                   # e.g. health, reports, users
+│           ├── domain/                  # Entities, Value Objects, Domain Errors, Outbound Ports
+│           ├── application/             # Use Cases (orchestrate domain + ports)
+│           ├── infrastructure/
+│           │   ├── adapters/            # Outbound Adapters (DB repositories, external clients)
+│           │   └── http/                # Inbound Adapters (NestJS Controllers, DTOs)
+│           └── <feature>.module.ts      # NestJS DI wiring (binds Port tokens -> Adapters)
+└── test/                                # E2E tests (Vitest + Supertest)
 ```
 
 ## Dependency Rules

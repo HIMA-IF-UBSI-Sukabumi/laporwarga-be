@@ -27,7 +27,14 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+In this project, `src/main.ts` creates the app with global prefix `/api` and listens on `PORT` (3000 by default), and `src/app.module.ts` is the root module that imports `DatabaseModule`, feature modules under `src/modules/`, and registers `DomainExceptionFilter`. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+
+## Architecture & Repository Layout
+
+- **Backend (`src/`)** follows **Hexagonal Architecture (Ports & Adapters)** — see `ARCHITECTURE.md` for layer and dependency rules.
+- **Database** uses `@nestjs/drizzle` + `drizzle-orm/node-postgres` (`pg`) configured globally in `src/shared/infrastructure/database/database.module.ts`.
+- **Frontend (`files/web/`)** is a React + Vite + Tailwind app tracked in this repository (synced from upstream via `make sync-web`).
+- **Docker & Reverse Proxy (`ops/`, `docker-compose.*.yaml`)**: Nginx exposes a single port (`APP_PORT`, 8080 local / 80 prod) routing `/` to React and `/api/*` to NestJS.
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
 
