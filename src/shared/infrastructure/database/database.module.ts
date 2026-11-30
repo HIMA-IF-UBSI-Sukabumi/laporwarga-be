@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 import { DrizzleModule } from "@nestjs/drizzle";
 import { drizzle } from "drizzle-orm/node-postgres";
-
 @Module({
   imports: [
     DrizzleModule.forRoot({
@@ -10,3 +9,5 @@ import { drizzle } from "drizzle-orm/node-postgres";
     })
   ]
 })
+
+export class DatabaseModule { }

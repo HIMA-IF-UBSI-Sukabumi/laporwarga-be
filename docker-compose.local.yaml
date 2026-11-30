@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: laporwarga.postgres.local
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-laporwarga}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-laporwarga}
+      POSTGRES_DB: ${POSTGRES_DB:-laporwarga}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_local_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-laporwarga} -d ${POSTGRES_DB:-laporwarga}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: ops/local/Dockerfile
+    container_name: laporwarga.be.local
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-laporwarga}:${POSTGRES_PASSWORD:-laporwarga}@postgres:5432/${POSTGRES_DB:-laporwarga}
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_local_data:

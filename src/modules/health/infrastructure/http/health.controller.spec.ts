@@ -9,6 +9,7 @@ describe('HealthController', () => {
       status: 'ok',
       uptimeSeconds: 10,
       timestamp: '2026-11-30T00:00:00.000Z',
+      checks: { database: 'up' },
     };
     const executeMock = vi.fn().mockResolvedValue(expected);
 
