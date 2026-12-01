@@ -11,7 +11,7 @@ export IMAGE_VERSION
 
 COMPOSE_FILE := docker-compose.$(ENVIRONMENT).yaml
 
-.PHONY: ps sync-web serve down logs shell-app shell-web docker-build-app docker-build-web
+.PHONY: ps sync-web serve down logs shell-app shell-web docker-build-app docker-build-web db-generate db-migrate db-push db-studio
 
 ps:
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) ps
@@ -39,3 +39,15 @@ docker-build-app:
 
 docker-build-web:
 	docker build -f ops/$(ENVIRONMENT)/web.Dockerfile -t laporwarga/web:$(IMAGE_VERSION) .
+
+db-generate:
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npx drizzle-kit generate
+
+db-migrate:
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npx drizzle-kit migrate
+
+db-push:
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npx drizzle-kit push
+
+db-studio:
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npx drizzle-kit studio

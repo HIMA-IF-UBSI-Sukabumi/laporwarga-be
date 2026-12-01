@@ -1,10 +1,12 @@
 import { Controller, Get } from '@nestjs/common';
+import { Public } from '@nestjs/authentication';
 import { CheckHealthUseCase } from '../../application/check-health.use-case.js';
 import type { HealthStatus } from '../../domain/health-status.js';
 
 /**
  * Inbound HTTP adapter for health checks.
  */
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly checkHealth: CheckHealthUseCase) {}

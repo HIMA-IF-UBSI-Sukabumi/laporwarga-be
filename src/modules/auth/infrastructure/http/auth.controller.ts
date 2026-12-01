@@ -1,0 +1,58 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  UsePipes,
+} from '@nestjs/common';
+import { CurrentUser, Public } from '@nestjs/authentication';
+import { Throttle } from '@nestjs/throttler';
+import { GetProfileUseCase } from '../../application/get-profile.use-case.js';
+import { LoginUseCase } from '../../application/login.use-case.js';
+import { RegisterUseCase } from '../../application/register.use-case.js';
+import type { AuthSession, PublicUser } from '../../domain/user.entity.js';
+import {
+  loginSchema,
+  registerSchema,
+  type LoginDto,
+  type RegisterDto,
+} from './auth.schemas.js';
+import { ZodValidationPipe } from '../../../../shared/infrastructure/http/zod-validation.pipe.js';
+
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly registerUseCase: RegisterUseCase,
+    private readonly loginUseCase: LoginUseCase,
+    private readonly getProfileUseCase: GetProfileUseCase,
+  ) {}
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('register')
+  @UsePipes(new ZodValidationPipe(registerSchema))
+  register(@Body() body: RegisterDto): Promise<AuthSession> {
+    return this.registerUseCase.execute(body);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('login')
+  @HttpCode(200)
+  @UsePipes(new ZodValidationPipe(loginSchema))
+  login(@Body() body: LoginDto): Promise<AuthSession> {
+    return this.loginUseCase.execute(body);
+  }
+
+  @Get('me')
+  me(@CurrentUser() user: PublicUser): Promise<PublicUser> {
+    return this.getProfileUseCase.execute(user.id);
+  }
+
+  @Post('logout')
+  @HttpCode(200)
+  logout(): { message: string } {
+    return { message: 'Berhasil keluar.' };
+  }
+}

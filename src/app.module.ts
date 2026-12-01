@@ -1,12 +1,23 @@
 import { Module } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
-import { DomainExceptionFilter } from './shared/infrastructure/http/domain-exception.filter.js';
 import { DatabaseModule } from './shared/infrastructure/database/database.module.js';
+import { DomainExceptionFilter } from './shared/infrastructure/http/domain-exception.filter.js';
 
 @Module({
-  imports: [HealthModule, DatabaseModule],
+  imports: [
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
+    DatabaseModule,
+    HealthModule,
+    AuthModule,
+  ],
   providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
     {
       provide: APP_FILTER,
       useClass: DomainExceptionFilter,
