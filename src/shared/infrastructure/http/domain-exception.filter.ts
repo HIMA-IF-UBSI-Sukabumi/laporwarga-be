@@ -86,9 +86,14 @@ export class DomainExceptionFilter implements ExceptionFilter {
       return;
     }
 
+    const causeMessage =
+      exception instanceof Error && exception.cause
+        ? `\nCaused by: ${exception.cause instanceof Error ? exception.cause.message : JSON.stringify(exception.cause)}`
+        : '';
+
     this.logger.error(
       'Unhandled exception',
-      exception instanceof Error ? exception.stack : String(exception),
+      `${exception instanceof Error ? exception.stack : String(exception)}${causeMessage}`,
     );
 
     response.status(500).json({
