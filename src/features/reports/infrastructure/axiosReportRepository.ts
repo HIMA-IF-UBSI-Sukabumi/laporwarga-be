@@ -8,14 +8,14 @@ import type { ReportRepository } from '@/features/reports/domain/reportRepositor
 
 export const axiosReportRepository: ReportRepository = {
   async getPublicReports(params?: ReportFilterParams): Promise<Report[]> {
-    const response = await axiosClient.get<Report[]>('/api/reports', {
+    const response = await axiosClient.get<Report[]>('/reports', {
       params,
     })
     return response.data
   },
 
   async getReportById(id: string): Promise<Report | null> {
-    const response = await axiosClient.get<Report>(`/api/reports/${id}`)
+    const response = await axiosClient.get<Report>(`/reports/${id}`)
     return response.data
   },
 
@@ -29,7 +29,7 @@ export const axiosReportRepository: ReportRepository = {
     formData.append('longitude', payload.longitude)
     formData.append('photo', payload.photoFile)
 
-    const response = await axiosClient.post<Report>('/api/reports', formData, {
+    const response = await axiosClient.post<Report>('/reports', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
     return response.data
