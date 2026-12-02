@@ -9,7 +9,7 @@ import type { AuthRepository } from '@/features/auth/domain/authRepository'
 export const axiosAuthRepository: AuthRepository = {
   async login(values: LoginFormValues): Promise<AuthSessionPreview> {
     const response = await axiosClient.post<AuthSessionPreview>(
-      '/api/auth/login',
+      '/auth/login',
       values,
     )
     return response.data
@@ -17,7 +17,7 @@ export const axiosAuthRepository: AuthRepository = {
 
   async register(values: RegisterFormValues): Promise<AuthSessionPreview> {
     const response = await axiosClient.post<AuthSessionPreview>(
-      '/api/auth/register',
+      '/auth/register',
       {
         fullName: values.fullName.trim(),
         email: values.email.trim(),
