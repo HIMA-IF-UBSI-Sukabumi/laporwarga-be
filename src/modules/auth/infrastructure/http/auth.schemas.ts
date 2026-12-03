@@ -17,7 +17,7 @@ export const registerSchema = z.object({
     .regex(
       /^(?=.*[a-zA-Z])(?=.*\d)/,
       'Kata sandi harus mengandung kombinasi huruf dan angka.',
-    ),
+  )
 });
 
 export const loginSchema = z.object({

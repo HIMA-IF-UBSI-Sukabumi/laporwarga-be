@@ -1,12 +1,21 @@
 import { Module } from '@nestjs/common';
-import { USER_PORT } from './domain/user.port.js';
+import { CreateUserUseCase } from './application/create-user.use-case.js';
+import { USER_PASSWORD_HASHER_PORT, USER_PORT } from './domain/user.port.js';
 import { DrizzleUserAdapter } from './infrastructure/adapters/drizzle-user.adapter.js';
+import { NestjsUserPasswordHasherAdapter } from './infrastructure/adapters/nestjs-password-hasher.adapter.js';
+import { UserController } from './infrastructure/http/user.controller.js';
 
 @Module({
+  controllers: [UserController],
   providers: [
+    CreateUserUseCase,
     {
       provide: USER_PORT,
       useClass: DrizzleUserAdapter,
+    },
+    {
+      provide: USER_PASSWORD_HASHER_PORT,
+      useClass: NestjsUserPasswordHasherAdapter,
     },
   ],
   exports: [USER_PORT],
