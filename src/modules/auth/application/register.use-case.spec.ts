@@ -1,9 +1,9 @@
-import type { User } from '../domain/user.entity.js';
+import type { User } from '../../users/domain/user.entity.js';
 import type {
   PasswordHasherPort,
   TokenPort,
-  UserPort,
-} from '../domain/user.port.js';
+  AuthUserPort,
+} from '../domain/auth.port.js';
 import { RegisterUseCase } from './register.use-case.js';
 
 describe('RegisterUseCase', () => {
@@ -22,7 +22,7 @@ describe('RegisterUseCase', () => {
     const hashMock = vi.fn().mockResolvedValue('hashed-password');
     const issueAccessTokenMock = vi.fn().mockResolvedValue('jwt-token');
 
-    const userPort: UserPort = {
+    const userPort: AuthUserPort = {
       createUser: createUserMock,
       findUserById: vi.fn(),
       findUserByEmail: vi.fn(),

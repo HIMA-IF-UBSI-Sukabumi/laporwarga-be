@@ -70,4 +70,35 @@ export class DrizzleUserAdapter implements UserPort {
 
     return found ? toDomainUser(found) : undefined;
   }
+
+  async updateUser(id: string, input: CreateUserInput): Promise<User | undefined> {
+    try {
+      const [updated] = await this.db
+        .update(users)
+        .set({
+          fullName: input.fullName,
+          email: input.email,
+          passwordHash: input.password,
+          role: input.role,
+        })
+        .where(eq(users.id, id))
+        .returning();
+
+      return toDomainUser(updated);
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async deleteUser(id: string): Promise<void> {
+    try {
+      await this.db
+        .delete(users)
+        .where(eq(users.id, id));
+
+      return;
+    } catch (error) {
+      throw error;
+    }
+  }
 }

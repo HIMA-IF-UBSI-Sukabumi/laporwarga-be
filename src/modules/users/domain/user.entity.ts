@@ -18,9 +18,3 @@ export interface CreateUserInput {
   password: string;
   role: UserRole;
 }
-
-export interface AuthSession {
-  fullName: string;
-  email: string;
-  accessToken: string;
-}

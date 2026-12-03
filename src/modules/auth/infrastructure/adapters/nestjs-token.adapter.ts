@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TokenService } from '@nestjs/authentication';
-import type { TokenPayload, TokenPort } from '../../domain/user.port.js';
+import type { TokenPayload, TokenPort } from '../../domain/auth.port.js';
 
 @Injectable()
 export class NestjsTokenAdapter implements TokenPort {

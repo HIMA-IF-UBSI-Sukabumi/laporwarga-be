@@ -1,13 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { AuthSession } from '../domain/user.entity.js';
+import type { AuthSession } from '../domain/auth.entity.js';
 import {
   PASSWORD_HASHER_PORT,
   type PasswordHasherPort,
   TOKEN_PORT,
   type TokenPort,
-  USER_PORT,
-  type UserPort,
-} from '../domain/user.port.js';
+  AUTH_USER_PORT,
+  type AuthUserPort,
+} from '../domain/auth.port.js';
 
 export interface RegisterCommand {
   fullName: string;
@@ -18,7 +18,7 @@ export interface RegisterCommand {
 @Injectable()
 export class RegisterUseCase {
   constructor(
-    @Inject(USER_PORT) private readonly userPort: UserPort,
+    @Inject(AUTH_USER_PORT) private readonly userPort: AuthUserPort,
     @Inject(PASSWORD_HASHER_PORT)
     private readonly passwordHasher: PasswordHasherPort,
     @Inject(TOKEN_PORT) private readonly tokenPort: TokenPort,

@@ -4,8 +4,11 @@ import {
   JwtBearerProvider,
   type JwtClaims,
 } from '@nestjs/authentication';
-import type { PublicUser } from '../../domain/user.entity.js';
-import { USER_PORT, type UserPort } from '../../domain/user.port.js';
+import type { PublicUser } from '../../../users/domain/user.entity.js';
+import {
+  AUTH_USER_PORT,
+  type AuthUserPort,
+} from '../../domain/auth.port.js';
 
 declare module '@nestjs/authentication' {
   interface AuthenticationTypes {
@@ -17,7 +20,7 @@ declare module '@nestjs/authentication' {
 @Injectable()
 export class JwtAuthProvider extends JwtBearerProvider<PublicUser> {
   constructor(
-    @Inject(USER_PORT) private readonly userPort: UserPort,
+    @Inject(AUTH_USER_PORT) private readonly userPort: AuthUserPort,
     registry: AuthenticationRegistry,
   ) {
     super();

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
-import type { PasswordHasherPort } from '../../domain/user.port.js';
+import type { PasswordHasherPort } from '../../domain/auth.port.js';
 
 @Injectable()
 export class NestjsPasswordHasherAdapter implements PasswordHasherPort {

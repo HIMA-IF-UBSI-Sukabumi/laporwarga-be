@@ -11,7 +11,8 @@ import { Throttle } from '@nestjs/throttler';
 import { GetProfileUseCase } from '../../application/get-profile.use-case.js';
 import { LoginUseCase } from '../../application/login.use-case.js';
 import { RegisterUseCase } from '../../application/register.use-case.js';
-import type { AuthSession, PublicUser } from '../../domain/user.entity.js';
+import type { PublicUser } from '../../../users/domain/user.entity.js';
+import type { AuthSession } from '../../domain/auth.entity.js';
 import {
   loginSchema,
   registerSchema,

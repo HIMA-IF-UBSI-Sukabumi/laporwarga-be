@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { UsersModule } from './modules/users/users.module.js';
 import { DatabaseModule } from './shared/infrastructure/database/database.module.js';
 import { DomainExceptionFilter } from './shared/infrastructure/http/domain-exception.filter.js';
 
@@ -11,6 +12,7 @@ import { DomainExceptionFilter } from './shared/infrastructure/http/domain-excep
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
     DatabaseModule,
     HealthModule,
+    UsersModule,
     AuthModule,
   ],
   providers: [

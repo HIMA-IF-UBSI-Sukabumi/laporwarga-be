@@ -1,10 +1,10 @@
-import type { User } from '../domain/user.entity.js';
-import { InvalidCredentialsError } from '../domain/user.error.js';
+import type { User } from '../../users/domain/user.entity.js';
+import { InvalidCredentialsError } from '../domain/auth.error.js';
 import type {
   PasswordHasherPort,
   TokenPort,
-  UserPort,
-} from '../domain/user.port.js';
+  AuthUserPort,
+} from '../domain/auth.port.js';
 import { LoginUseCase } from './login.use-case.js';
 
 describe('LoginUseCase', () => {
@@ -22,7 +22,7 @@ describe('LoginUseCase', () => {
     const verifyMock = vi.fn().mockResolvedValue(true);
     const issueAccessTokenMock = vi.fn().mockResolvedValue('jwt-token');
 
-    const userPort: UserPort = {
+    const userPort: AuthUserPort = {
       createUser: vi.fn(),
       findUserById: vi.fn(),
       findUserByEmail: vi.fn().mockResolvedValue(existingUser),
@@ -53,7 +53,7 @@ describe('LoginUseCase', () => {
   it('runs verify with undefined hash and throws InvalidCredentialsError when user not found', async () => {
     const verifyMock = vi.fn().mockResolvedValue(false);
 
-    const userPort: UserPort = {
+    const userPort: AuthUserPort = {
       createUser: vi.fn(),
       findUserById: vi.fn(),
       findUserByEmail: vi.fn().mockResolvedValue(undefined),
