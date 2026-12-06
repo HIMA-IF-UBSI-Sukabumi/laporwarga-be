@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { CATEGORY_PORT, type CategoryPort } from "../domain/category.port.js";
 import { PaginatedResult, PaginationQuery } from "../../../shared/domain/pagination.js";
 import { Category } from "../domain/category.entity.js";
+import { CategoryNotFoundError } from "../domain/category.error.js";
 
 @Injectable()
 export class FindCategoryUseCase {
@@ -25,6 +26,24 @@ export class FindCategoryUseCase {
         }
       }),
       meta: result.meta,
+    }
+  }
+
+  async findBySlug(slug: string): Promise<Category> {
+    const result = await this.categoryPort.findBySlug(slug)
+
+    if (!result) {
+      throw new CategoryNotFoundError()
+    }
+
+    return {
+      id: result.id,
+      name: result.name,
+      slug: result.slug,
+      description: result.description,
+      hint: result.hint,
+      createdAt: result.createdAt,
+      updatedAt: result.updatedAt,
     }
   }
 }
