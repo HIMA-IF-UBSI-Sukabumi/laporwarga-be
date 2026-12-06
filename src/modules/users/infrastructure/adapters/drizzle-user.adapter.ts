@@ -51,6 +51,14 @@ export class DrizzleUserAdapter implements UserPort {
     }
   }
 
+  async findAll(): Promise<User[]> {
+    const found = await this.db
+      .select()
+      .from(users);
+
+    return found.map(toDomainUser);
+  }
+
   async findUserById(id: string): Promise<User | undefined> {
     const [found] = await this.db
       .select()

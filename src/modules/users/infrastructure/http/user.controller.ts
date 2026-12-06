@@ -5,6 +5,7 @@ import {
   HttpCode,
   Param,
   Post,
+  Put,
   UseGuards,
   UsePipes,
 } from '@nestjs/common';
@@ -15,13 +16,16 @@ import { ZodValidationPipe } from '../../../../shared/infrastructure/http/zod-va
 import { CreateUserUseCase } from '../../application/create-user.use-case.js';
 import { FindUserUseCase } from '../../application/find-user.use-case.js';
 import type { PublicUser } from '../../domain/user.entity.js';
-import { type CreateUserDTO, createUserSchema } from './user.schema.js';
+import { type CreateUserDTO, createUserSchema, type UpdateUserDTO, updateUserSchema } from './user.schema.js';
+import { UpdateUserUseCase } from '../../application/update-user.use-case.js';
+import { Public } from '@nestjs/authentication';
 
 @Controller('users')
 @UseGuards(RolesGuard)
 export class UserController {
   constructor(
     private readonly createUserUseCase: CreateUserUseCase,
+    private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly findUserUseCase: FindUserUseCase
   ) { }
 
@@ -34,12 +38,32 @@ export class UserController {
     return this.createUserUseCase.execute(body);
   }
 
+  @Roles('admin')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Put(":id")
+  @HttpCode(200)
+  @UsePipes(new ZodValidationPipe(updateUserSchema))
+  updateUser(@Param("id") id: string, @Body() body: UpdateUserDTO): Promise<PublicUser> {
+    return this.updateUserUseCase.execute(id, body);
+  }
+
+  @Get()
+  @HttpCode(200)
+  @Public()
+  findAllUsers(): Promise<PublicUser[]> {
+    return this.findUserUseCase.all();
+  }
+
   @Get(":id")
+  @HttpCode(200)
+  @Public()
   findUserById(@Param("id") id: string): Promise<PublicUser> {
     return this.findUserUseCase.byId(id);
   }
 
   @Get("/email/:email")
+  @HttpCode(200)
+  @Public()
   findUserByEmail(@Param("email") email: string): Promise<PublicUser> {
     return this.findUserUseCase.byEmail(email);
   }

@@ -5,12 +5,14 @@ import { DrizzleUserAdapter } from './infrastructure/adapters/drizzle-user.adapt
 import { NestjsUserPasswordHasherAdapter } from './infrastructure/adapters/nestjs-password-hasher.adapter.js';
 import { UserController } from './infrastructure/http/user.controller.js';
 import { FindUserUseCase } from './application/find-user.use-case.js';
+import { UpdateUserUseCase } from './application/update-user.use-case.js';
 
 @Module({
   controllers: [UserController],
   providers: [
     CreateUserUseCase,
     FindUserUseCase,
+    UpdateUserUseCase,
     {
       provide: USER_PORT,
       useClass: DrizzleUserAdapter,

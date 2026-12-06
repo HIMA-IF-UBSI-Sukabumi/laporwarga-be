@@ -6,7 +6,18 @@ import { UserNotFoundError } from "../domain/user.error.js";
 export class FindUserUseCase {
   constructor(
     @Inject(USER_PORT) private readonly userPort: UserPort
-  ) {}
+  ) { }
+
+  async all() {
+    const user = await this.userPort.findAll()
+
+    return user.map((u) => ({
+      id: u.id,
+      fullName: u.fullName,
+      email: u.email,
+      role: u.role
+    }))
+  }
 
   async byId(id: string) {
     const user = await this.userPort.findUserById(id)

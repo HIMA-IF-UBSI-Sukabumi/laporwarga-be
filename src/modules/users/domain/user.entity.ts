@@ -18,3 +18,10 @@ export interface CreateUserInput {
   password: string;
   role: UserRole;
 }
+
+export interface UpdateUserInput {
+  fullName?: string;
+  email?: string;
+  password?: string;
+  role?: UserRole;
+}
