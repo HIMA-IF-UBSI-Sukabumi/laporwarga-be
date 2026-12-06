@@ -11,12 +11,13 @@ export class UpdateUserUseCase {
   ) { }
 
   async execute(id: string, command: UpdateUserInput): Promise<PublicUser> {
-    const hashedPassword = await this.passwordHasher.hash(command?.password);
+    const existingUser = await this.userPort.findUserById(id)
 
-    if (!id) {
+    if (!existingUser) {
       throw new UserNotFoundError();
-    }    
+    }
     
+    const hashedPassword = await this.passwordHasher.hash(command?.password);
     const user = await this.userPort.updateUser(id, { ...command, password: hashedPassword })
 
     return user as PublicUser

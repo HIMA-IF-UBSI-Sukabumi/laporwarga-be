@@ -9,7 +9,8 @@ export class DeleteUserUseCase {
   ) { }
 
   async execute(id: string): Promise<void> {
-    if (!id) {
+    const user = await this.userPort.findUserById(id)
+    if (!user) {
       throw new UserNotFoundError();
     }
 
