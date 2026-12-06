@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
@@ -22,6 +23,7 @@ import { UpdateUserUseCase } from '../../application/update-user.use-case.js';
 import { Public } from '@nestjs/authentication';
 import { type PaginationQueryDto, paginationQuerySchema } from '../../../../shared/infrastructure/http/pagination.schema.js';
 import { PaginatedResult } from '../../../../shared/domain/pagination.js';
+import { DeleteUserUseCase } from '../../application/delete-user.use-case.js';
 
 @Controller('users')
 @UseGuards(RolesGuard)
@@ -29,7 +31,8 @@ export class UserController {
   constructor(
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
-    private readonly findUserUseCase: FindUserUseCase
+    private readonly findUserUseCase: FindUserUseCase,
+    private readonly deleteUserUseCase: DeleteUserUseCase,
   ) { }
 
   @Roles('admin')
@@ -71,5 +74,13 @@ export class UserController {
   @Public()
   findUserByEmail(@Param("email") email: string): Promise<PublicUser> {
     return this.findUserUseCase.byEmail(email);
+  }
+
+  @Roles('admin')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Delete(":id")
+  @HttpCode(204)
+  deleteUser(@Param("id") id: string): Promise<void> {
+    return this.deleteUserUseCase.execute(id);
   }
 }

@@ -10,6 +10,7 @@ export interface UserPort {
   findAll(query: PaginationQuery): Promise<PaginatedResult<User>>;
   findUserById(id: string): Promise<User | undefined>;
   findUserByEmail(email: string): Promise<User | undefined>;
+  deleteUser(id: string): Promise<void>;
 }
 
 export interface UserPasswordHasherPort {

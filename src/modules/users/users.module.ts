@@ -6,6 +6,7 @@ import { NestjsUserPasswordHasherAdapter } from './infrastructure/adapters/nestj
 import { UserController } from './infrastructure/http/user.controller.js';
 import { FindUserUseCase } from './application/find-user.use-case.js';
 import { UpdateUserUseCase } from './application/update-user.use-case.js';
+import { DeleteUserUseCase } from './application/delete-user.use-case.js';
 
 @Module({
   controllers: [UserController],
@@ -13,6 +14,7 @@ import { UpdateUserUseCase } from './application/update-user.use-case.js';
     CreateUserUseCase,
     FindUserUseCase,
     UpdateUserUseCase,
+    DeleteUserUseCase,
     {
       provide: USER_PORT,
       useClass: DrizzleUserAdapter,
