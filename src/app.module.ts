@@ -6,6 +6,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { DatabaseModule } from './shared/infrastructure/database/database.module.js';
 import { DomainExceptionFilter } from './shared/infrastructure/http/domain-exception.filter.js';
+import { CategoryModule } from './modules/category/category.modules.js';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { DomainExceptionFilter } from './shared/infrastructure/http/domain-excep
     HealthModule,
     UsersModule,
     AuthModule,
+    CategoryModule
   ],
   providers: [
     {

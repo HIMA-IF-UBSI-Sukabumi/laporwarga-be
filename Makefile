@@ -11,7 +11,7 @@ export IMAGE_VERSION
 
 COMPOSE_FILE := docker-compose.$(ENVIRONMENT).yaml
 
-.PHONY: ps sync-web serve down logs shell-app shell-web docker-build-app docker-build-web db-generate db-migrate db-push db-studio
+.PHONY: ps sync-web serve down logs shell-app shell-web docker-build-app docker-build-web db-generate db-migrate db-push db-studio db-seed
 
 ps:
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) ps
@@ -51,3 +51,6 @@ db-push:
 
 db-studio:
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npx drizzle-kit studio
+
+db-seed:
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npm run db:seed
