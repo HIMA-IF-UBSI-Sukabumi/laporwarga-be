@@ -1,6 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { USER_PORT, type UserPort } from "../domain/user.port.js";
 import { UserNotFoundError } from "../domain/user.error.js";
+import { PaginatedResult, PaginationQuery } from "../../../shared/domain/pagination.js";
+import { PublicUser } from "../domain/user.entity.js";
 
 @Injectable()
 export class FindUserUseCase {
@@ -8,15 +10,18 @@ export class FindUserUseCase {
     @Inject(USER_PORT) private readonly userPort: UserPort
   ) { }
 
-  async all() {
-    const user = await this.userPort.findAll()
+  async all(query: PaginationQuery): Promise<PaginatedResult<PublicUser>> {
+   	const result = await this.userPort.findAll(query);
 
-    return user.map((u) => ({
-      id: u.id,
-      fullName: u.fullName,
-      email: u.email,
-      role: u.role
-    }))
+    return {
+      data: result.data.map((u) => ({
+        id: u.id,
+        fullName: u.fullName,
+        email: u.email,
+        role: u.role,
+      })),
+      meta: result.meta,
+    };
   }
 
   async byId(id: string) {

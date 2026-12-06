@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { eq } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { getPgErrorCode } from '../../../../shared/infrastructure/database/pg-error.js';
 import {
@@ -10,6 +10,7 @@ import {
 import type { CreateUserInput, User } from '../../domain/user.entity.js';
 import { EmailAlreadyExistsError } from '../../domain/user.error.js';
 import type { UserPort } from '../../domain/user.port.js';
+import { createPaginatedResult, getPaginationOffset, PaginatedResult, PaginationQuery } from '../../../../shared/domain/pagination.js';
 
 function toDomainUser(record: UserRecord): User {
   return {
@@ -51,12 +52,17 @@ export class DrizzleUserAdapter implements UserPort {
     }
   }
 
-  async findAll(): Promise<User[]> {
-    const found = await this.db
-      .select()
-      .from(users);
+  async findAll(query: PaginationQuery): Promise<PaginatedResult<User>> {
+    const [rows, [{ total }]] = await Promise.all([
+      this.db
+        .select()
+        .from(users)
+       	.limit(query.limit)
+        .offset(getPaginationOffset(query)),
+      this.db.select({ total: count() }).from(users),
+    ]);
 
-    return found.map(toDomainUser);
+    return createPaginatedResult(rows.map(toDomainUser), Number(total), query);
   }
 
   async findUserById(id: string): Promise<User | undefined> {

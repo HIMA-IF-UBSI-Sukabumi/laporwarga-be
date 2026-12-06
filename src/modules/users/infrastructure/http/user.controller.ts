@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   UseGuards,
   UsePipes,
 } from '@nestjs/common';
@@ -19,6 +20,8 @@ import type { PublicUser } from '../../domain/user.entity.js';
 import { type CreateUserDTO, createUserSchema, type UpdateUserDTO, updateUserSchema } from './user.schema.js';
 import { UpdateUserUseCase } from '../../application/update-user.use-case.js';
 import { Public } from '@nestjs/authentication';
+import { type PaginationQueryDto, paginationQuerySchema } from '../../../../shared/infrastructure/http/pagination.schema.js';
+import { PaginatedResult } from '../../../../shared/domain/pagination.js';
 
 @Controller('users')
 @UseGuards(RolesGuard)
@@ -50,8 +53,10 @@ export class UserController {
   @Get()
   @HttpCode(200)
   @Public()
-  findAllUsers(): Promise<PublicUser[]> {
-    return this.findUserUseCase.all();
+  findAllUsers(
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQueryDto
+  ): Promise<PaginatedResult<PublicUser>> {
+    return this.findUserUseCase.all(query);
   }
 
   @Get(":id")
