@@ -46,6 +46,7 @@ describe('LoginUseCase', () => {
     expect(result).toEqual({
       fullName: 'Budi Santoso',
       email: 'budi@email.com',
+      role: 'warga',
       accessToken: 'jwt-token',
     });
   });

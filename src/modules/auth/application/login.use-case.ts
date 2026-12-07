@@ -46,6 +46,7 @@ export class LoginUseCase {
     return {
       fullName: user.fullName,
       email: user.email,
+      role: user.role,
       accessToken,
     };
   }

@@ -1,0 +1,304 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "65d3c59e-cad3-4181-8961-d9cf359414c5",
+  "prevIds": [
+    "9f5573d6-d0c9-4774-aa30-aff65f29011d"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "admin_note"
+      ],
+      "writes": [
+        "s|col|public.reports.admin_note",
+        "n|col|public.reports.admin_note",
+        "e|col|public.reports.admin_note"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "report_number"
+      ],
+      "writes": [
+        "s|colprop|public.reports.report_number.type",
+        "s|colprop|public.reports.report_number.default"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.report_number"
+      ],
+      "sqlHash": "6df6c9463751c220"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "user_id"
+      ],
+      "writes": [
+        "s|colprop|public.reports.user_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.user_id"
+      ],
+      "sqlHash": "298f97caf90507e3"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "category_id"
+      ],
+      "writes": [
+        "s|colprop|public.reports.category_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.category_id"
+      ],
+      "sqlHash": "e2d9c6c70d9f705c"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "title"
+      ],
+      "writes": [
+        "s|colprop|public.reports.title.type",
+        "s|colprop|public.reports.title.default"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.title"
+      ],
+      "sqlHash": "02f5eae0ebaade23"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "description"
+      ],
+      "writes": [
+        "s|colprop|public.reports.description.notNull",
+        "s|colprop|public.reports.description.type",
+        "s|colprop|public.reports.description.default"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.description"
+      ],
+      "sqlHash": "e30b4153fc83f936"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "photo_alt"
+      ],
+      "writes": [
+        "s|colprop|public.reports.photo_alt.type",
+        "s|colprop|public.reports.photo_alt.default"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.photo_alt"
+      ],
+      "sqlHash": "1ea2f19418423058"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "address"
+      ],
+      "writes": [
+        "s|colprop|public.reports.address.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.address"
+      ],
+      "sqlHash": "6f822b93727637f6"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "area"
+      ],
+      "writes": [
+        "s|colprop|public.reports.area.type",
+        "s|colprop|public.reports.area.default"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.area"
+      ],
+      "sqlHash": "2ced1c3043a1d3b1"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "status"
+      ],
+      "writes": [
+        "s|colprop|public.reports.status.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.status"
+      ],
+      "sqlHash": "5e755b51b177f797"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "reports",
+        "is_public"
+      ],
+      "writes": [
+        "s|colprop|public.reports.is_public.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.is_public"
+      ],
+      "sqlHash": "ccb0c37fb2fad197"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "admin_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reports\",\"report_number\"]",
+      "set": {
+        "type": "varchar(32)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reports\",\"user_id\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reports\",\"category_id\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reports\",\"title\"]",
+      "set": {
+        "type": "varchar(120)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reports\",\"description\"]",
+      "set": {
+        "type": "text",
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reports\",\"photo_alt\"]",
+      "set": {
+        "type": "varchar(160)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reports\",\"address\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reports\",\"area\"]",
+      "set": {
+        "type": "varchar(120)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reports\",\"status\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"reports\",\"is_public\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}

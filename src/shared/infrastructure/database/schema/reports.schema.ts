@@ -7,25 +7,30 @@ export const reportStatusEnum = pgEnum("status", ["menunggu_verifikasi", "diveri
 
 export const reports = pgTable("reports", {
   id: uuid("id").defaultRandom().primaryKey(),
-  reportNumber: varchar("report_number").unique().notNull(),
-  
-  userId: uuid("user_id").references(() => users.id, {onDelete: "restrict"}),
-  categoryId: uuid("category_id").references(() => categories.id, { onDelete: "restrict" }),
-  
-  title: varchar("title").notNull(),
-  description: varchar("description"),
-  
-  photoUrl: text("photo_url"),
-  photoAlt: varchar("photo_alt"),
+  reportNumber: varchar("report_number", { length: 32 }).unique().notNull(),
 
-  address: text("address"),
-  area: varchar("area"),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "restrict" }),
+  categoryId: uuid("category_id")
+    .notNull()
+    .references(() => categories.id, { onDelete: "restrict" }),
+
+  title: varchar("title", { length: 120 }).notNull(),
+  description: text("description").notNull(),
+
+  photoUrl: text("photo_url"),
+  photoAlt: varchar("photo_alt", { length: 160 }),
+
+  address: text("address").notNull(),
+  area: varchar("area", { length: 120 }),
   latitude: doublePrecision("latitude"),
   longitude: doublePrecision("longitude"),
 
-  status: reportStatusEnum("status").default("menunggu_verifikasi"),
-  isPublic: boolean("is_public").default(false),
+  status: reportStatusEnum("status").notNull().default("menunggu_verifikasi"),
+  isPublic: boolean("is_public").notNull().default(false),
 
+  adminNote: text("admin_note"),
   rejectedReason: text("rejected_reason"),
 
   createdAt: timestamp('created_at', { withTimezone: true })

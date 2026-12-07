@@ -32,6 +32,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    volumes:
+      - uploads_prod_data:/app/uploads
     healthcheck:
       test:
         [
@@ -69,3 +71,4 @@ networks:
 volumes:
     postgres:
         name: laporwarga.postgres.local
+    uploads_prod_data:

@@ -1,29 +1,44 @@
-import { Injectable } from "@nestjs/common";
-import { CategoryPort } from "../../domain/category.port.js";
-import { InjectDrizzle } from "@nestjs/drizzle";
-import { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { createPaginatedResult, getPaginationOffset, PaginatedResult, PaginationQuery } from "../../../../shared/domain/pagination.js";
-import { CreateCategoryInput, type Category } from "../../domain/category.entity.js";
-import { categories, CategoryRecord } from "../../../../shared/infrastructure/database/schema/categories.schema.js";
-import { count, eq } from "drizzle-orm";
+import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { count, eq } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import {
+  createPaginatedResult,
+  getPaginationOffset,
+  type PaginatedResult,
+  type PaginationQuery,
+} from '../../../../shared/domain/pagination.js';
+import { getPgErrorCode } from '../../../../shared/infrastructure/database/pg-error.js';
+import {
+  categories,
+  type CategoryRecord,
+} from '../../../../shared/infrastructure/database/schema/categories.schema.js';
+import type {
+  Category,
+  CreateCategoryInput,
+  UpdateCategoryInput,
+} from '../../domain/category.entity.js';
+import {
+  CategoryInUseError,
+  CategorySlugAlreadyExistsError,
+} from '../../domain/category.error.js';
+import type { CategoryPort } from '../../domain/category.port.js';
 
 function toDomainCategory(record: CategoryRecord): Category {
   return {
     id: record.id,
     name: record.name,
     slug: record.slug,
-    description: record.description ?? "",
-    hint: record.hint ?? "",
+    description: record.description ?? '',
+    hint: record.hint ?? '',
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
-  }
+  };
 }
 
 @Injectable()
 export class DrizzleCategoryAdapter implements CategoryPort {
-  constructor(
-    @InjectDrizzle() private readonly db: NodePgDatabase
-  ) { }
+  constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
   async createCategory(input: CreateCategoryInput): Promise<Category> {
     try {
@@ -35,11 +50,14 @@ export class DrizzleCategoryAdapter implements CategoryPort {
           description: input.description,
           hint: input.hint,
         })
-        .returning()
+        .returning();
 
-      return toDomainCategory(created)
+      return toDomainCategory(created);
     } catch (error) {
-      throw error
+      if (getPgErrorCode(error) === '23505') {
+        throw new CategorySlugAlreadyExistsError();
+      }
+      throw error;
     }
   }
 
@@ -50,12 +68,14 @@ export class DrizzleCategoryAdapter implements CategoryPort {
         .from(categories)
         .limit(query.limit)
         .offset(getPaginationOffset(query)),
-      this.db
-        .select({ total: count() })
-        .from(categories),
-    ])
+      this.db.select({ total: count() }).from(categories),
+    ]);
 
-    return createPaginatedResult(rows.map(toDomainCategory), Number(total), query)
+    return createPaginatedResult(
+      rows.map(toDomainCategory),
+      Number(total),
+      query,
+    );
   }
 
   async findBySlug(slug: string): Promise<Category | undefined> {
@@ -63,8 +83,50 @@ export class DrizzleCategoryAdapter implements CategoryPort {
       .select()
       .from(categories)
       .where(eq(categories.slug, slug))
-      .limit(1)
+      .limit(1);
 
-    return found ? toDomainCategory(found) : undefined
+    return found ? toDomainCategory(found) : undefined;
+  }
+
+  async updateCategory(
+    id: string,
+    input: UpdateCategoryInput,
+  ): Promise<Category | undefined> {
+    const changes: Partial<typeof categories.$inferInsert> = {};
+    if (input.name !== undefined) changes.name = input.name;
+    if (input.slug !== undefined) changes.slug = input.slug;
+    if (input.description !== undefined) changes.description = input.description;
+    if (input.hint !== undefined) changes.hint = input.hint;
+
+    try {
+      const [updated] = await this.db
+        .update(categories)
+        .set(changes)
+        .where(eq(categories.id, id))
+        .returning();
+
+      return updated ? toDomainCategory(updated) : undefined;
+    } catch (error) {
+      if (getPgErrorCode(error) === '23505') {
+        throw new CategorySlugAlreadyExistsError();
+      }
+      throw error;
+    }
+  }
+
+  async deleteCategory(id: string): Promise<boolean> {
+    try {
+      const deleted = await this.db
+        .delete(categories)
+        .where(eq(categories.id, id))
+        .returning({ id: categories.id });
+
+      return deleted.length > 0;
+    } catch (error) {
+      if (getPgErrorCode(error) === '23503') {
+        throw new CategoryInUseError();
+      }
+      throw error;
+    }
   }
 }

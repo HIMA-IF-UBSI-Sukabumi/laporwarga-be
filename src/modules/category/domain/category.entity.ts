@@ -14,3 +14,10 @@ export interface CreateCategoryInput {
   description?: string;
   hint?: string;
 }
+
+export interface UpdateCategoryInput {
+  name?: string;
+  slug?: string;
+  description?: string;
+  hint?: string;
+}

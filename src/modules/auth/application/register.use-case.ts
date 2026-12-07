@@ -44,6 +44,7 @@ export class RegisterUseCase {
     return {
       fullName: user.fullName,
       email: user.email,
+      role: user.role,
       accessToken,
     };
   }

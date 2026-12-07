@@ -7,6 +7,7 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { GetProfileUseCase } from '../../application/get-profile.use-case.js';
 import { LoginUseCase } from '../../application/login.use-case.js';
@@ -21,6 +22,7 @@ import {
 } from './auth.schemas.js';
 import { ZodValidationPipe } from '../../../../shared/infrastructure/http/zod-validation.pipe.js';
 
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -46,11 +48,13 @@ export class AuthController {
     return this.loginUseCase.execute(body);
   }
 
+  @ApiBearerAuth()
   @Get('me')
   me(@CurrentUser() user: PublicUser): Promise<PublicUser> {
     return this.getProfileUseCase.execute(user.id);
   }
 
+  @ApiBearerAuth()
   @Post('logout')
   @HttpCode(200)
   logout(): { message: string } {
