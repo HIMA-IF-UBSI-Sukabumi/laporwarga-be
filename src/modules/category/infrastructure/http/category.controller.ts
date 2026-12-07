@@ -13,7 +13,8 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { Public } from '@nestjs/authentication';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
 import type { PaginatedResult } from '../../../../shared/domain/pagination.js';
 import {
   type PaginationQueryDto,
@@ -49,6 +50,7 @@ export class CategoryController {
   @Post()
   @HttpCode(201)
   @Roles('admin')
+  @ApiBody({ schema: zodToSwaggerSchema(CreateCategorySchema) })
   @UsePipes(new ZodValidationPipe(CreateCategorySchema))
   createCategory(@Body() body: CreateCategoryDTO): Promise<Category> {
     return this.createCategoryUseCase.execute(body);
@@ -57,6 +59,8 @@ export class CategoryController {
   @Get()
   @HttpCode(200)
   @Public()
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   findAllCategory(
     @Query(new ZodValidationPipe(paginationQuerySchema))
     query: PaginationQueryDto,
@@ -77,6 +81,7 @@ export class CategoryController {
   @Patch(':id')
   @HttpCode(200)
   @Roles('admin')
+  @ApiBody({ schema: zodToSwaggerSchema(UpdateCategorySchema) })
   updateCategory(
     @Param('id', ParseUUIDPipe) id: string,
     @Body(new ZodValidationPipe(UpdateCategorySchema)) body: UpdateCategoryDTO,

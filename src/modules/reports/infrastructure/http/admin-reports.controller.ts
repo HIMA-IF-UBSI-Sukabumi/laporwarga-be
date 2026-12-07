@@ -9,7 +9,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
 import type { PaginatedResult } from '../../../../shared/domain/pagination.js';
 import { Roles } from '../../../../shared/infrastructure/http/roles.decorator.js';
 import { RolesGuard } from '../../../../shared/infrastructure/http/roles.guard.js';
@@ -46,6 +47,12 @@ export class AdminReportsController {
   ) {}
 
   @Get('reports')
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({ name: 'category', required: false, type: String })
+  @ApiQuery({ name: 'status', required: false, type: String })
+  @ApiQuery({ name: 'area', required: false, type: String })
   findAll(
     @Query(new ZodValidationPipe(reportFilterQuerySchema))
     query: ReportFilterQueryDto,
@@ -54,6 +61,7 @@ export class AdminReportsController {
   }
 
   @Patch('reports/:id/moderate')
+  @ApiBody({ schema: zodToSwaggerSchema(moderateReportSchema) })
   moderate(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() admin: PublicUser,
@@ -69,6 +77,7 @@ export class AdminReportsController {
   }
 
   @Get('activities')
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   activities(
     @Query(new ZodValidationPipe(adminActivitiesQuerySchema))
     query: AdminActivitiesQueryDto,

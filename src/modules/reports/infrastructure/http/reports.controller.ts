@@ -12,7 +12,14 @@ import {
 } from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
+import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
 import type { PaginatedResult } from '../../../../shared/domain/pagination.js';
 import {
   type PaginationQueryDto,
@@ -47,6 +54,12 @@ export class ReportsController {
 
   @Public()
   @Get()
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({ name: 'category', required: false, type: String })
+  @ApiQuery({ name: 'status', required: false, type: String })
+  @ApiQuery({ name: 'area', required: false, type: String })
   findPublic(
     @Query(new ZodValidationPipe(reportFilterQuerySchema))
     query: ReportFilterQueryDto,
@@ -62,6 +75,8 @@ export class ReportsController {
 
   @ApiBearerAuth()
   @Get('my')
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   findMyReports(
     @CurrentUser() user: PublicUser,
     @Query(new ZodValidationPipe(paginationQuerySchema))
@@ -78,6 +93,19 @@ export class ReportsController {
 
   @ApiBearerAuth()
   @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      ...zodToSwaggerSchema(createReportSchema),
+      properties: {
+        ...zodToSwaggerSchema(createReportSchema).properties,
+        photo: { type: 'string', format: 'binary' },
+      },
+      required: [
+        ...(zodToSwaggerSchema(createReportSchema).required ?? []),
+        'photo',
+      ],
+    },
+  })
   @Post()
   @HttpCode(201)
   @UseInterceptors(

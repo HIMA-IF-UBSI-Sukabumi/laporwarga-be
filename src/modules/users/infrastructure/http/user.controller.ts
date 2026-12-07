@@ -21,10 +21,13 @@ import type { PublicUser } from '../../domain/user.entity.js';
 import { type CreateUserDTO, createUserSchema, type UpdateUserDTO, updateUserSchema } from './user.schema.js';
 import { UpdateUserUseCase } from '../../application/update-user.use-case.js';
 import { Public } from '@nestjs/authentication';
+import { ApiBearerAuth, ApiBody, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
 import { type PaginationQueryDto, paginationQuerySchema } from '../../../../shared/infrastructure/http/pagination.schema.js';
 import { PaginatedResult } from '../../../../shared/domain/pagination.js';
 import { DeleteUserUseCase } from '../../application/delete-user.use-case.js';
 
+@ApiTags('Users')
 @Controller('users')
 @UseGuards(RolesGuard)
 export class UserController {
@@ -35,19 +38,23 @@ export class UserController {
     private readonly deleteUserUseCase: DeleteUserUseCase,
   ) { }
 
+  @ApiBearerAuth()
   @Roles('admin')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post()
   @HttpCode(201)
+  @ApiBody({ schema: zodToSwaggerSchema(createUserSchema) })
   @UsePipes(new ZodValidationPipe(createUserSchema))
   createUser(@Body() body: CreateUserDTO): Promise<PublicUser> {
     return this.createUserUseCase.execute(body);
   }
 
+  @ApiBearerAuth()
   @Roles('admin')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Put(":id")
   @HttpCode(200)
+  @ApiBody({ schema: zodToSwaggerSchema(updateUserSchema) })
   @UsePipes(new ZodValidationPipe(updateUserSchema))
   updateUser(@Param("id") id: string, @Body() body: UpdateUserDTO): Promise<PublicUser> {
     return this.updateUserUseCase.execute(id, body);
@@ -56,6 +63,8 @@ export class UserController {
   @Get()
   @HttpCode(200)
   @Public()
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   findAllUsers(
     @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQueryDto
   ): Promise<PaginatedResult<PublicUser>> {
@@ -76,6 +85,7 @@ export class UserController {
     return this.findUserUseCase.byEmail(email);
   }
 
+  @ApiBearerAuth()
   @Roles('admin')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Delete(":id")

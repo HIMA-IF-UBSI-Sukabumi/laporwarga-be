@@ -7,8 +7,9 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
 import { GetProfileUseCase } from '../../application/get-profile.use-case.js';
 import { LoginUseCase } from '../../application/login.use-case.js';
 import { RegisterUseCase } from '../../application/register.use-case.js';
@@ -34,6 +35,7 @@ export class AuthController {
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('register')
+  @ApiBody({ schema: zodToSwaggerSchema(registerSchema) })
   @UsePipes(new ZodValidationPipe(registerSchema))
   register(@Body() body: RegisterDto): Promise<AuthSession> {
     return this.registerUseCase.execute(body);
@@ -43,6 +45,7 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('login')
   @HttpCode(200)
+  @ApiBody({ schema: zodToSwaggerSchema(loginSchema) })
   @UsePipes(new ZodValidationPipe(loginSchema))
   login(@Body() body: LoginDto): Promise<AuthSession> {
     return this.loginUseCase.execute(body);
