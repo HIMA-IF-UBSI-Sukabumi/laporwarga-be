@@ -42,8 +42,10 @@ export const updateUserSchema = z.object({
       'Kata sandi harus mengandung kombinasi huruf dan angka.',
     )
     .optional(),
-  role: z.enum(['admin', 'warga']).default('warga').optional(),
-})
+  role: z.enum(['admin', 'warga']).optional(),
+}).refine((data) => Object.values(data).some((v) => v !== undefined), {
+  message: 'Minimal satu field harus diisi untuk memperbarui pengguna.',
+});
 
 export type CreateUserDTO = z.infer<typeof createUserSchema>
 export type UpdateUserDTO = z.infer<typeof updateUserSchema>

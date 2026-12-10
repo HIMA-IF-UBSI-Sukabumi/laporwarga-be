@@ -44,13 +44,26 @@ export const createReportSchema = z.object({
     .max(180, 'Longitude maksimal 180.'),
 });
 
-export const moderateReportSchema = z.object({
-  nextStatus: z.enum(REPORT_STATUS_VALUES, {
-    message: 'Status laporan tidak valid.',
-  }),
-  adminNote: z.string().trim().optional(),
-  rejectionReason: z.string().trim().optional(),
-});
+export const moderateReportSchema = z
+  .object({
+    nextStatus: z.enum(REPORT_STATUS_VALUES, {
+      message: 'Status laporan tidak valid.',
+    }),
+    adminNote: z.string().trim().optional(),
+    rejectionReason: z.string().trim().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.nextStatus === 'ditolak' &&
+      (!data.rejectionReason || data.rejectionReason.length < 5)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['rejectionReason'],
+        message: 'Alasan penolakan wajib diisi minimal 5 karakter.',
+      });
+    }
+  });
 
 export const adminActivitiesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),

@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   Param,
+  ParseUUIDPipe,
   Post,
   Put,
   Query,
@@ -20,7 +21,6 @@ import { FindUserUseCase } from '../../application/find-user.use-case.js';
 import type { PublicUser } from '../../domain/user.entity.js';
 import { type CreateUserDTO, createUserSchema, type UpdateUserDTO, updateUserSchema } from './user.schema.js';
 import { UpdateUserUseCase } from '../../application/update-user.use-case.js';
-import { Public } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiBody, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
 import { type PaginationQueryDto, paginationQuerySchema } from '../../../../shared/infrastructure/http/pagination.schema.js';
@@ -52,17 +52,20 @@ export class UserController {
   @ApiBearerAuth()
   @Roles('admin')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @Put(":id")
+  @Put(':id')
   @HttpCode(200)
   @ApiBody({ schema: zodToSwaggerSchema(updateUserSchema) })
-  @UsePipes(new ZodValidationPipe(updateUserSchema))
-  updateUser(@Param("id") id: string, @Body() body: UpdateUserDTO): Promise<PublicUser> {
+  updateUser(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(updateUserSchema)) body: UpdateUserDTO,
+  ): Promise<PublicUser> {
     return this.updateUserUseCase.execute(id, body);
   }
 
+  @ApiBearerAuth()
+  @Roles('admin')
   @Get()
   @HttpCode(200)
-  @Public()
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   findAllUsers(
@@ -71,26 +74,28 @@ export class UserController {
     return this.findUserUseCase.all(query);
   }
 
-  @Get(":id")
+  @ApiBearerAuth()
+  @Roles('admin')
+  @Get(':id')
   @HttpCode(200)
-  @Public()
-  findUserById(@Param("id") id: string): Promise<PublicUser> {
+  findUserById(@Param('id', ParseUUIDPipe) id: string): Promise<PublicUser> {
     return this.findUserUseCase.byId(id);
   }
 
-  @Get("/email/:email")
+  @ApiBearerAuth()
+  @Roles('admin')
+  @Get('email/:email')
   @HttpCode(200)
-  @Public()
-  findUserByEmail(@Param("email") email: string): Promise<PublicUser> {
+  findUserByEmail(@Param('email') email: string): Promise<PublicUser> {
     return this.findUserUseCase.byEmail(email);
   }
 
   @ApiBearerAuth()
   @Roles('admin')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @Delete(":id")
+  @Delete(':id')
   @HttpCode(204)
-  deleteUser(@Param("id") id: string): Promise<void> {
+  deleteUser(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.deleteUserUseCase.execute(id);
   }
 }

@@ -7,7 +7,11 @@ import {
   users,
   type UserRecord,
 } from '../../../../shared/infrastructure/database/schema/users.schema.js';
-import type { CreateUserInput, User } from '../../domain/user.entity.js';
+import type {
+  CreateUserInput,
+  UpdateUserInput,
+  User,
+} from '../../domain/user.entity.js';
 import { EmailAlreadyExistsError } from '../../domain/user.error.js';
 import type { UserPort } from '../../domain/user.port.js';
 import { createPaginatedResult, getPaginationOffset, PaginatedResult, PaginationQuery } from '../../../../shared/domain/pagination.js';
@@ -85,34 +89,33 @@ export class DrizzleUserAdapter implements UserPort {
     return found ? toDomainUser(found) : undefined;
   }
 
-  async updateUser(id: string, input: CreateUserInput): Promise<User | undefined> {
+  async updateUser(
+    id: string,
+    input: UpdateUserInput,
+  ): Promise<User | undefined> {
+    const changes: Partial<typeof users.$inferInsert> = {};
+    if (input.fullName !== undefined) changes.fullName = input.fullName;
+    if (input.email !== undefined) changes.email = input.email;
+    if (input.password !== undefined) changes.passwordHash = input.password;
+    if (input.role !== undefined) changes.role = input.role;
+
     try {
       const [updated] = await this.db
         .update(users)
-        .set({
-          fullName: input.fullName,
-          email: input.email,
-          passwordHash: input.password,
-          role: input.role,
-        })
+        .set(changes)
         .where(eq(users.id, id))
         .returning();
 
-      return toDomainUser(updated);
+      return updated ? toDomainUser(updated) : undefined;
     } catch (error) {
+      if (getPgErrorCode(error) === '23505') {
+        throw new EmailAlreadyExistsError();
+      }
       throw error;
     }
   }
 
   async deleteUser(id: string): Promise<void> {
-    try {
-      await this.db
-        .delete(users)
-        .where(eq(users.id, id));
-
-      return;
-    } catch (error) {
-      throw error;
-    }
+    await this.db.delete(users).where(eq(users.id, id));
   }
 }

@@ -26,7 +26,7 @@ describe('UpdateUserUseCase', () => {
     updatedAt: new Date(),
   };
 
-  it('hashes password and updates user when found', async () => {
+  it('hashes password and returns PublicUser when password is provided', async () => {
     const updatedUser: User = {
       ...existingUser,
       fullName: 'Budi Updated',
@@ -52,7 +52,43 @@ describe('UpdateUserUseCase', () => {
       fullName: 'Budi Updated',
       password: 'new-hashed-password',
     });
-    expect(result).toEqual(updatedUser);
+    expect(result).toEqual({
+      id: 'user-1',
+      fullName: 'Budi Updated',
+      email: 'budi@email.com',
+      role: 'warga',
+    });
+  });
+
+  it('skips password hashing when password is not provided', async () => {
+    const updatedUser: User = {
+      ...existingUser,
+      fullName: 'Budi Updated',
+    };
+    const updateUserMock = vi.fn().mockResolvedValue(updatedUser);
+    const hashMock = vi.fn();
+
+    const userPort = createMockUserPort({
+      findUserById: vi.fn().mockResolvedValue(existingUser),
+      updateUser: updateUserMock,
+    });
+    const passwordHasher: UserPasswordHasherPort = { hash: hashMock };
+
+    const useCase = new UpdateUserUseCase(userPort, passwordHasher);
+    const result = await useCase.execute('user-1', {
+      fullName: 'Budi Updated',
+    });
+
+    expect(hashMock).not.toHaveBeenCalled();
+    expect(updateUserMock).toHaveBeenCalledWith('user-1', {
+      fullName: 'Budi Updated',
+    });
+    expect(result).toEqual({
+      id: 'user-1',
+      fullName: 'Budi Updated',
+      email: 'budi@email.com',
+      role: 'warga',
+    });
   });
 
   it('throws UserNotFoundError when user does not exist', async () => {

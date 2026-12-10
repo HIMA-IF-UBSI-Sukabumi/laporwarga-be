@@ -14,5 +14,5 @@ export interface UserPort {
 }
 
 export interface UserPasswordHasherPort {
-  hash(password: string | undefined): Promise<string>;
+  hash(password: string): Promise<string>;
 }
