@@ -29,7 +29,7 @@ services:
       - .env
     environment:
       NODE_ENV: development
-      PORT: 3000
+      APP_INTERNAL_PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-laporwarga}:${POSTGRES_PASSWORD:-laporwarga}@postgres:5432/${POSTGRES_DB:-laporwarga}
       TSC_WATCHFILE: DynamicPriorityPolling
       TSC_WATCHDIRECTORY: DynamicPriorityPolling
@@ -62,7 +62,7 @@ services:
     container_name: laporwarga.nginx.local
     restart: unless-stopped
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "${DOCKER_PORT:-127.0.0.1:8080}:80"
     networks:
       - laporwarga
     volumes:
