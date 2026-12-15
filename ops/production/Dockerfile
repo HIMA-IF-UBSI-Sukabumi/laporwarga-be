@@ -18,6 +18,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder --chown=node:node /app/dist ./dist
+COPY --from=builder --chown=node:node /app/src/shared/infrastructure/database/migrations ./src/shared/infrastructure/database/migrations
 
 RUN mkdir -p /app/uploads/reports && chown -R node:node /app/uploads
 

@@ -44,7 +44,11 @@ db-generate:
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npx drizzle-kit generate
 
 db-migrate:
+ifeq ($(ENVIRONMENT),production)
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app node dist/shared/infrastructure/database/migrate.js
+else
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npx drizzle-kit migrate
+endif
 
 db-push:
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npx drizzle-kit push
@@ -53,4 +57,8 @@ db-studio:
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npx drizzle-kit studio
 
 db-seed:
+ifeq ($(ENVIRONMENT),production)
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app node dist/shared/infrastructure/database/seed.js
+else
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npm run db:seed
+endif
