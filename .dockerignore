@@ -11,5 +11,4 @@ coverage
 *.tsbuildinfo
 .DS_Store
 0.0.0.0:*
-ops
 docker-compose*.yaml
