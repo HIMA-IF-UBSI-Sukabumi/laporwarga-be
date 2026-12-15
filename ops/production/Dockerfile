@@ -19,6 +19,8 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder --chown=node:node /app/dist ./dist
 
+RUN mkdir -p /app/uploads/reports && chown -R node:node /app/uploads
+
 USER node
 
 EXPOSE 3000
