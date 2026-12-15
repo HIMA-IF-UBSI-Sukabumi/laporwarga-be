@@ -21,8 +21,23 @@ export class ApiError extends Error {
   }
 }
 
+export function unwrapApiData<T>(payload: T | { data: T }): T {
+  if (
+    payload !== null &&
+    typeof payload === 'object' &&
+    'data' in payload &&
+    payload.data !== undefined &&
+    payload.data !== null &&
+    typeof payload.data === 'object' &&
+    !Array.isArray(payload.data)
+  ) {
+    return payload.data
+  }
+  return payload as T
+}
+
 export const axiosClient: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? '',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
@@ -35,6 +50,10 @@ axiosClient.interceptors.request.use((config) => {
 
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`
+  }
+
+  if (config.data instanceof FormData && config.headers) {
+    delete config.headers['Content-Type']
   }
 
   return config

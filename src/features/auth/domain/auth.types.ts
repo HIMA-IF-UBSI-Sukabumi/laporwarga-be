@@ -30,8 +30,11 @@ export interface PasswordChecks {
   hasNumber: boolean
 }
 
+export type UserRole = 'warga' | 'admin'
+
 export interface AuthSessionPreview {
   fullName: string
   email: string
+  role?: UserRole
   accessToken?: string
 }

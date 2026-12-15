@@ -20,7 +20,16 @@ export interface AdminProfile {
 export interface AdminCategory {
   id: string
   name: string
+  slug?: string
   description: string
+  hint?: string
+}
+
+export interface CategoryMutationPayload {
+  name: string
+  slug: string
+  description: string
+  hint: string
 }
 
 export interface AdminReportItem {
@@ -73,9 +82,18 @@ export interface AdminOutletContext {
   categories: AdminCategory[]
   activities: AdminActivityLog[]
   counts: AdminReportCounts
+  isMutatingCategory: boolean
   onInspectReport: (report: AdminReportItem) => void
   onSelectReportId: (reportId: string) => void
   onQuickVerifyRequest: (report: AdminReportItem) => void
-  onAddCategory: (input: { name: string; description: string }) => void
-  onDeleteCategory: (categoryId: string) => void
+  onAddCategory: (input: {
+    name: string
+    description: string
+    hint?: string
+  }) => Promise<void>
+  onUpdateCategory: (
+    categoryId: string,
+    input: { name: string; description: string; hint?: string },
+  ) => Promise<void>
+  onDeleteCategory: (categoryId: string) => Promise<void>
 }

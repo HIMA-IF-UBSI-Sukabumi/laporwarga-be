@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import { useAuthStore } from '@/features/auth/application/authStore'
 import { useCreateReportMutation } from '@/features/reports/application/useCreateReport'
 import {
   CREATE_REPORT_CATEGORIES,
@@ -33,6 +34,7 @@ interface SimulatedTicket {
 
 function CreateReportPage() {
   const previewUrlRef = useRef('')
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
 
   const [previewUrl, setPreviewUrl] = useState('')
   const [step, setStep] = useState<FormStep>('form')
@@ -110,15 +112,8 @@ function CreateReportPage() {
     scrollToPageTop()
   }
 
-  const handleConfirmSend = async (forceSimulatedError = false) => {
+  const handleConfirmSend = async () => {
     setSubmitError('')
-
-    if (forceSimulatedError) {
-      setSubmitError(
-        'Simulasi Error: Pengiriman laporan gagal diproses. Tenang, seluruh isian dan foto Anda tetap tersimpan aman. Silakan coba kirim ulang.',
-      )
-      return
-    }
 
     const current = getValues()
     if (!current.photoFile) return
@@ -146,8 +141,7 @@ function CreateReportPage() {
       })
 
       setSimulatedTicket({
-        number:
-          created.reportNumber || `LW-SIM-${now.getFullYear()}-${suffix}`,
+        number: created.reportNumber || `LW-${now.getFullYear()}-${suffix}`,
         submittedAt: `${formattedTime} WIB`,
       })
       setStep('success')
@@ -182,9 +176,9 @@ function CreateReportPage() {
         <div className="lw-container max-w-4xl space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <p className="text-eyebrow text-teal">Formulir Pengaduan Warga</p>
-            <span className="badge badge-pending">
+            <span className="badge badge-verified">
               <span className="badge-dot" aria-hidden="true" />
-              Mode Frontend (Tidak Disimpan ke Database)
+              Layanan Pelaporan Aktif
             </span>
           </div>
 
@@ -242,7 +236,32 @@ function CreateReportPage() {
       </section>
 
       <section className="lw-section flex-1">
-        <div className="lw-container max-w-4xl">
+        <div className="lw-container max-w-4xl space-y-6">
+          {!isAuthenticated && (
+            <div
+              role="status"
+              className="card border-warning/45 bg-warning-soft p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-warning-ink">
+                  Anda Belum Masuk ke Akun Warga
+                </p>
+                <p className="text-body-sm text-warning-ink/90">
+                  Pengiriman laporan memerlukan sesi akun yang aktif. Silakan
+                  masuk terlebih dahulu agar laporan Anda dapat tercatat di
+                  sistem.
+                </p>
+              </div>
+              <Link
+                id="create-report-login-link"
+                to="/masuk"
+                className="btn btn-primary btn-sm shrink-0"
+              >
+                Masuk ke Akun
+              </Link>
+            </div>
+          )}
+
           {step === 'form' && (
             <form
               id="create-report-form"
@@ -528,8 +547,8 @@ function CreateReportPage() {
                 </div>
                 <p className="text-body-sm text-muted">
                   Pastikan judul, foto bukti, dan titik lokasi sudah tepat
-                  sebelum dikirimkan. Ini adalah simulasi frontend sehingga data
-                  tidak disimpan ke server atau database.
+                  sebelum dikirimkan. Laporan akan masuk ke antrean verifikasi
+                  admin sebelum tampil di halaman publik.
                 </p>
               </div>
 
@@ -613,25 +632,13 @@ function CreateReportPage() {
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     <button
-                      id="btn-simulate-submit-error"
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={() => void handleConfirmSend(true)}
-                      className="btn btn-outline btn-sm text-danger border-danger/40 hover:bg-danger-soft"
-                    >
-                      Uji Error State
-                    </button>
-
-                    <button
                       id="btn-confirm-submit"
                       type="button"
                       disabled={isSubmitting}
-                      onClick={() => void handleConfirmSend(false)}
+                      onClick={() => void handleConfirmSend()}
                       className="btn btn-primary btn-lg"
                     >
-                      {isSubmitting
-                        ? 'Memproses Simulasi...'
-                        : 'Kirim Laporan (Simulasi)'}
+                      {isSubmitting ? 'Mengirim Laporan...' : 'Kirim Laporan'}
                     </button>
                   </div>
                 </div>
@@ -664,21 +671,19 @@ function CreateReportPage() {
               <div className="space-y-2">
                 <span className="badge badge-pending">
                   <span className="badge-dot" aria-hidden="true" />
-                  Simulasi Frontend Berhasil (Tidak Disimpan ke Database)
+                  Menunggu Verifikasi Admin
                 </span>
-                <h2 className="heading-1 pt-1">
-                  Laporan Berhasil Disimulasikan!
-                </h2>
+                <h2 className="heading-1 pt-1">Laporan Berhasil Dikirim!</h2>
                 <p className="text-body text-muted max-w-lg mx-auto">
-                  Pada sistem produksi nantinya, laporan Anda akan masuk ke
-                  antrean <strong>Menunggu Verifikasi</strong> sebelum
+                  Terima kasih atas partisipasi Anda. Laporan Anda telah masuk
+                  ke antrean <strong>Menunggu Verifikasi</strong> sebelum
                   ditampilkan ke daftar publik.
                 </p>
               </div>
 
               <div className="p-4 sm:p-5 rounded-lg bg-canvas border border-line text-left space-y-2.5 text-body-sm">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-muted">Nomor Referensi Simulasi:</span>
+                  <span className="text-muted">Nomor Laporan:</span>
                   <span className="text-report-code text-navy">
                     {simulatedTicket?.number}
                   </span>
@@ -694,7 +699,7 @@ function CreateReportPage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-muted">Waktu Simulasi:</span>
+                  <span className="text-muted">Waktu Kirim:</span>
                   <span className="text-ink-secondary">
                     {simulatedTicket?.submittedAt}
                   </span>

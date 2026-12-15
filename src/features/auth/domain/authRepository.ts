@@ -7,4 +7,5 @@ import type {
 export interface AuthRepository {
   login(values: LoginFormValues): Promise<AuthSessionPreview>
   register(values: RegisterFormValues): Promise<AuthSessionPreview>
+  logout(): Promise<void>
 }
