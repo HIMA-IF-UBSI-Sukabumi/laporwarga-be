@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
+import { useAuthStore } from '@/features/auth/application/authStore'
 import {
   AUTH_ACTION_LINKS,
   MAIN_NAV_LINKS,
@@ -54,6 +55,9 @@ function MobileNavItem({ id, to, label, end, onSelect }: MobileNavItemProps) {
 
 function Navbar() {
   const location = useLocation()
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const authUser = useAuthStore((state) => state.user)
+  const dashboardPath = authUser?.role === 'admin' ? '/admin' : '/dashboard'
   const [openMenuPathname, setOpenMenuPathname] = useState<string | null>(null)
   const isMobileMenuOpen = openMenuPathname === location.pathname
 
@@ -110,17 +114,31 @@ function Navbar() {
         </nav>
 
         <div className="hidden lg:flex items-center gap-2.5">
-          <NavLink
-            id="nav-desktop-masuk"
-            to={AUTH_ACTION_LINKS.login.to}
-            className={({ isActive }) =>
-              `btn btn-outline btn-sm min-h-10 px-4 ${
-                isActive ? 'border-navy bg-navy-50 text-navy font-bold' : ''
-              }`
-            }
-          >
-            {AUTH_ACTION_LINKS.login.label}
-          </NavLink>
+          {isAuthenticated ? (
+            <NavLink
+              id="nav-desktop-dashboard"
+              to={dashboardPath}
+              className={({ isActive }) =>
+                `btn btn-outline btn-sm min-h-10 px-4 ${
+                  isActive ? 'border-navy bg-navy-50 text-navy font-bold' : ''
+                }`
+              }
+            >
+              {authUser?.role === 'admin' ? 'Panel Admin' : 'Dashboard'}
+            </NavLink>
+          ) : (
+            <NavLink
+              id="nav-desktop-masuk"
+              to={AUTH_ACTION_LINKS.login.to}
+              className={({ isActive }) =>
+                `btn btn-outline btn-sm min-h-10 px-4 ${
+                  isActive ? 'border-navy bg-navy-50 text-navy font-bold' : ''
+                }`
+              }
+            >
+              {AUTH_ACTION_LINKS.login.label}
+            </NavLink>
+          )}
 
           <NavLink
             id="nav-desktop-buat-laporan"
@@ -217,18 +235,33 @@ function Navbar() {
               ))}
 
               <div className="pt-3 mt-3 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <NavLink
-                  id="nav-mobile-masuk"
-                  to={AUTH_ACTION_LINKS.login.to}
-                  onClick={closeMobileMenu}
-                  className={({ isActive }) =>
-                    `btn btn-outline btn-block ${
-                      isActive ? 'border-navy bg-navy-50 font-bold' : ''
-                    }`
-                  }
-                >
-                  {AUTH_ACTION_LINKS.login.label}
-                </NavLink>
+                {isAuthenticated ? (
+                  <NavLink
+                    id="nav-mobile-dashboard"
+                    to={dashboardPath}
+                    onClick={closeMobileMenu}
+                    className={({ isActive }) =>
+                      `btn btn-outline btn-block ${
+                        isActive ? 'border-navy bg-navy-50 font-bold' : ''
+                      }`
+                    }
+                  >
+                    {authUser?.role === 'admin' ? 'Panel Admin' : 'Dashboard'}
+                  </NavLink>
+                ) : (
+                  <NavLink
+                    id="nav-mobile-masuk"
+                    to={AUTH_ACTION_LINKS.login.to}
+                    onClick={closeMobileMenu}
+                    className={({ isActive }) =>
+                      `btn btn-outline btn-block ${
+                        isActive ? 'border-navy bg-navy-50 font-bold' : ''
+                      }`
+                    }
+                  >
+                    {AUTH_ACTION_LINKS.login.label}
+                  </NavLink>
+                )}
 
                 <NavLink
                   id="nav-mobile-buat-laporan"

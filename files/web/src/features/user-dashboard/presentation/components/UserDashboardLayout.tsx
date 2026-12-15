@@ -7,6 +7,7 @@ import {
   useNavigate,
 } from 'react-router-dom'
 import { useAuthStore } from '@/features/auth/application/authStore'
+import { useLogoutMutation } from '@/features/auth/application/useLogout'
 import { DUMMY_CURRENT_USER } from '@/features/user-dashboard/infrastructure/dummyUserDashboardData'
 import BrandLogo from '@/shared/ui/BrandLogo'
 
@@ -95,9 +96,18 @@ function DashboardNavIcon({ name }: { name: DashboardIconName }) {
   }
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'LW'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
+
 function UserDashboardLayout() {
   const location = useLocation()
   const navigate = useNavigate()
+  const authUser = useAuthStore((state) => state.user)
+  const logoutMutation = useLogoutMutation()
 
   const [openDrawerPathname, setOpenDrawerPathname] = useState<string | null>(
     null,
@@ -105,7 +115,14 @@ function UserDashboardLayout() {
   const [showLogoutModal, setShowLogoutModal] = useState(false)
 
   const isMobileDrawerOpen = openDrawerPathname === location.pathname
-  const user = DUMMY_CURRENT_USER
+  const user = authUser
+    ? {
+        ...DUMMY_CURRENT_USER,
+        fullName: authUser.fullName,
+        email: authUser.email,
+        initials: getInitials(authUser.fullName),
+      }
+    : DUMMY_CURRENT_USER
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -127,11 +144,15 @@ function UserDashboardLayout() {
 
   const closeMobileDrawer = () => setOpenDrawerPathname(null)
 
-  const handleConfirmLogout = () => {
-    useAuthStore.getState().clearSession()
+  const handleConfirmLogout = async () => {
+    try {
+      await logoutMutation.mutateAsync()
+    } catch {
+      // Sesi lokal tetap dibersihkan pada onSettled
+    }
     setShowLogoutModal(false)
     setOpenDrawerPathname(null)
-    navigate('/masuk')
+    navigate('/masuk', { replace: true })
   }
 
   return (
@@ -423,12 +444,11 @@ function UserDashboardLayout() {
           >
             <div className="space-y-1.5">
               <h2 id="logout-modal-title" className="heading-3">
-                Keluar dari Pratinjau Dashboard?
+                Keluar dari Akun LaporWarga?
               </h2>
               <p className="text-body-sm text-muted">
-                Halaman ini merupakan antarmuka sementara sebelum integrasi
-                backend Auth (tidak ada sesi login aktif yang disimpan). Anda
-                akan diarahkan ke halaman Masuk.
+                Sesi masuk Anda akan diakhiri dan Anda akan diarahkan kembali ke
+                halaman Masuk.
               </p>
             </div>
 
@@ -436,6 +456,7 @@ function UserDashboardLayout() {
               <button
                 id="logout-cancel-btn"
                 type="button"
+                disabled={logoutMutation.isPending}
                 onClick={() => setShowLogoutModal(false)}
                 className="btn btn-outline btn-sm"
               >
@@ -444,10 +465,11 @@ function UserDashboardLayout() {
               <button
                 id="logout-confirm-btn"
                 type="button"
-                onClick={handleConfirmLogout}
+                disabled={logoutMutation.isPending}
+                onClick={() => void handleConfirmLogout()}
                 className="btn btn-danger btn-sm"
               >
-                Ya, Ke Halaman Masuk
+                {logoutMutation.isPending ? 'Memproses...' : 'Ya, Keluar'}
               </button>
             </div>
           </div>

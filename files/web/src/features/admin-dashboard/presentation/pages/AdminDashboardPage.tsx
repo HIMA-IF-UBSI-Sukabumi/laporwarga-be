@@ -78,13 +78,18 @@ function AdminDashboardPage({ view = 'dashboard' }: AdminDashboardPageProps) {
     categories,
     activities,
     counts,
+    isMutatingCategory,
     onInspectReport,
     onSelectReportId,
     onQuickVerifyRequest,
     onAddCategory,
+    onUpdateCategory,
     onDeleteCategory,
   } = useOutletContext<AdminOutletContext>()
 
+  const [editingCategory, setEditingCategory] = useState<AdminCategory | null>(
+    null,
+  )
   const [confirmDeleteCat, setConfirmDeleteCat] =
     useState<AdminCategory | null>(null)
 
@@ -95,13 +100,36 @@ function AdminDashboardPage({ view = 'dashboard' }: AdminDashboardPageProps) {
     formState: { errors: catErrors },
   } = useForm<AdminCategorySchemaValues>({
     resolver: zodResolver(adminCategorySchema),
-    defaultValues: { name: '', description: '' },
+    defaultValues: { name: '', description: '', hint: '' },
   })
 
   if (view === 'categories') {
-    const handleCreateCategory = (data: AdminCategorySchemaValues) => {
-      onAddCategory(data)
-      resetCategoryForm()
+    const handleStartEditCategory = (cat: AdminCategory) => {
+      setEditingCategory(cat)
+      resetCategoryForm({
+        name: cat.name,
+        description: cat.description,
+        hint: cat.hint ?? '',
+      })
+    }
+
+    const handleCancelEditCategory = () => {
+      setEditingCategory(null)
+      resetCategoryForm({ name: '', description: '', hint: '' })
+    }
+
+    const handleSaveCategory = async (data: AdminCategorySchemaValues) => {
+      try {
+        if (editingCategory) {
+          await onUpdateCategory(editingCategory.id, data)
+          setEditingCategory(null)
+        } else {
+          await onAddCategory(data)
+        }
+        resetCategoryForm({ name: '', description: '', hint: '' })
+      } catch {
+        // Pesan error ditampilkan melalui banner error admin
+      }
     }
 
     return (
@@ -110,8 +138,8 @@ function AdminDashboardPage({ view = 'dashboard' }: AdminDashboardPageProps) {
           <p className="text-eyebrow text-teal">Master Data Pengaduan</p>
           <h1 className="heading-1 mt-0.5">Manajemen Kategori Laporan</h1>
           <p className="text-body text-muted mt-1 max-w-2xl">
-            Kelola daftar kategori permasalahan fasilitas umum pada sesi simulasi
-            UI sebelum dihubungkan ke backend API.
+            Tambah, ubah, atau hapus kategori permasalahan fasilitas umum yang
+            digunakan pada formulir pelaporan warga.
           </p>
         </div>
 
@@ -119,10 +147,29 @@ function AdminDashboardPage({ view = 'dashboard' }: AdminDashboardPageProps) {
           <form
             id="admin-add-category-form"
             noValidate
-            onSubmit={handleCategorySubmit(handleCreateCategory)}
+            onSubmit={handleCategorySubmit((data) => {
+              void handleSaveCategory(data)
+            })}
             className="lg:col-span-5 card p-5 sm:p-6 space-y-4"
           >
-            <h2 className="heading-3">Tambah Kategori Baru (Simulasi)</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="heading-3">
+                {editingCategory
+                  ? 'Ubah Kategori Laporan'
+                  : 'Tambah Kategori Baru'}
+              </h2>
+              {editingCategory && (
+                <button
+                  id="admin-cancel-edit-category-btn"
+                  type="button"
+                  disabled={isMutatingCategory}
+                  onClick={handleCancelEditCategory}
+                  className="text-xs font-semibold text-muted hover:text-ink cursor-pointer"
+                >
+                  Batal Ubah
+                </button>
+              )}
+            </div>
 
             <div className="form-group">
               <label htmlFor="admin-cat-name" className="form-label">
@@ -131,6 +178,7 @@ function AdminDashboardPage({ view = 'dashboard' }: AdminDashboardPageProps) {
               <input
                 id="admin-cat-name"
                 type="text"
+                disabled={isMutatingCategory}
                 aria-invalid={Boolean(catErrors.name)}
                 placeholder="Contoh: Rambu & Marka Jalan"
                 className={`input-field ${catErrors.name ? 'input-error' : ''}`}
@@ -150,6 +198,7 @@ function AdminDashboardPage({ view = 'dashboard' }: AdminDashboardPageProps) {
               <textarea
                 id="admin-cat-desc"
                 rows={3}
+                disabled={isMutatingCategory}
                 aria-invalid={Boolean(catErrors.description)}
                 placeholder="Jelaskan contoh permasalahan yang termasuk dalam kategori ini..."
                 className={`textarea-field ${catErrors.description ? 'input-error' : ''}`}
@@ -162,19 +211,40 @@ function AdminDashboardPage({ view = 'dashboard' }: AdminDashboardPageProps) {
               )}
             </div>
 
+            <div className="form-group">
+              <label htmlFor="admin-cat-hint" className="form-label">
+                Petunjuk Foto / Pelaporan (Opsional)
+              </label>
+              <input
+                id="admin-cat-hint"
+                type="text"
+                disabled={isMutatingCategory}
+                placeholder="Contoh: Foto kondisi kerusakan dengan patokan lokasi sekitar."
+                className="input-field"
+                {...registerCategory('hint')}
+              />
+            </div>
+
             <button
               id="admin-submit-category-btn"
               type="submit"
+              disabled={isMutatingCategory}
               className="btn btn-primary btn-block"
             >
-              + Simpan Kategori
+              {isMutatingCategory
+                ? 'Menyimpan...'
+                : editingCategory
+                  ? 'Simpan Perubahan Kategori'
+                  : '+ Simpan Kategori'}
             </button>
           </form>
 
           <div className="lg:col-span-7 card divide-y divide-line">
             {categories.map((cat) => {
               const usedCount = reports.filter(
-                (r) => r.categorySlug === cat.id,
+                (r) =>
+                  r.categorySlug === cat.id ||
+                  (cat.slug && r.categorySlug === cat.slug),
               ).length
 
               return (
@@ -192,16 +262,29 @@ function AdminDashboardPage({ view = 'dashboard' }: AdminDashboardPageProps) {
                     <p className="text-body-sm text-muted">{cat.description}</p>
                   </div>
 
-                  {usedCount === 0 && (
+                  <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
                     <button
-                      id={`delete-cat-btn-${cat.id}`}
+                      id={`edit-cat-btn-${cat.id}`}
                       type="button"
-                      onClick={() => setConfirmDeleteCat(cat)}
-                      className="btn btn-outline btn-sm text-danger border-danger/35 hover:bg-danger-soft shrink-0 self-start sm:self-center"
+                      disabled={isMutatingCategory}
+                      onClick={() => handleStartEditCategory(cat)}
+                      className="btn btn-outline btn-sm"
                     >
-                      Hapus
+                      Ubah
                     </button>
-                  )}
+
+                    {usedCount === 0 && (
+                      <button
+                        id={`delete-cat-btn-${cat.id}`}
+                        type="button"
+                        disabled={isMutatingCategory}
+                        onClick={() => setConfirmDeleteCat(cat)}
+                        className="btn btn-outline btn-sm text-danger border-danger/35 hover:bg-danger-soft"
+                      >
+                        Hapus
+                      </button>
+                    )}
+                  </div>
                 </div>
               )
             })}
@@ -218,12 +301,13 @@ function AdminDashboardPage({ view = 'dashboard' }: AdminDashboardPageProps) {
               <h2 className="heading-3">Hapus Kategori?</h2>
               <p className="text-body-sm text-muted">
                 Kategori <strong>{confirmDeleteCat.name}</strong> akan dihapus
-                dari sesi pratinjau ini.
+                secara permanen dari daftar kategori.
               </p>
               <div className="flex justify-end gap-2.5">
                 <button
                   id="cancel-del-cat-btn"
                   type="button"
+                  disabled={isMutatingCategory}
                   onClick={() => setConfirmDeleteCat(null)}
                   className="btn btn-outline btn-sm"
                 >
@@ -232,13 +316,21 @@ function AdminDashboardPage({ view = 'dashboard' }: AdminDashboardPageProps) {
                 <button
                   id="confirm-del-cat-btn"
                   type="button"
+                  disabled={isMutatingCategory}
                   onClick={() => {
-                    onDeleteCategory(confirmDeleteCat.id)
-                    setConfirmDeleteCat(null)
+                    const targetId = confirmDeleteCat.id
+                    void onDeleteCategory(targetId)
+                      .catch(() => {})
+                      .finally(() => {
+                        if (editingCategory?.id === targetId) {
+                          handleCancelEditCategory()
+                        }
+                        setConfirmDeleteCat(null)
+                      })
                   }}
                   className="btn btn-danger btn-sm"
                 >
-                  Ya, Hapus
+                  {isMutatingCategory ? 'Menghapus...' : 'Ya, Hapus'}
                 </button>
               </div>
             </div>

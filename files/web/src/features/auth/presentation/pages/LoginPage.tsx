@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useLoginMutation } from '@/features/auth/application/useLoginForm'
 import {
   loginSchema,
@@ -11,8 +11,8 @@ import AuthShell from '@/features/auth/presentation/components/AuthShell'
 import PasswordInput from '@/shared/ui/PasswordInput'
 
 function LoginPage() {
+  const navigate = useNavigate()
   const [authError, setAuthError] = useState('')
-  const [uiPreviewNotice, setUiPreviewNotice] = useState('')
 
   const loginMutation = useLoginMutation()
   const isLoading = loginMutation.isPending
@@ -30,27 +30,14 @@ function LoginPage() {
     },
   })
 
-  const runLoginAttempt = async (
-    values: LoginSchemaValues,
-    simulateCredentialError = false,
-  ) => {
+  const runLoginAttempt = async (values: LoginSchemaValues) => {
     setAuthError('')
-    setUiPreviewNotice('')
-
-    if (simulateCredentialError) {
-      setValue('password', '')
-      setAuthError(
-        'Email atau kata sandi yang Anda masukkan tidak sesuai. Silakan periksa kembali ejaan email dan kata sandi Anda.',
-      )
-      return
-    }
 
     try {
-      await loginMutation.mutateAsync(values)
+      const session = await loginMutation.mutateAsync(values)
       setValue('password', '')
-      setUiPreviewNotice(
-        'Format email dan kata sandi valid. Halaman masuk ini masih berupa UI Sementara (belum terhubung ke backend Auth), sehingga tidak ada sesi login palsu atau kata sandi yang disimpan.',
-      )
+      const targetPath = session.role === 'admin' ? '/admin' : '/dashboard'
+      navigate(targetPath, { replace: true })
     } catch (error) {
       setValue('password', '')
       setAuthError(
@@ -81,7 +68,7 @@ function LoginPage() {
       <form
         id="login-form"
         noValidate
-        onSubmit={handleSubmit((values) => void runLoginAttempt(values, false))}
+        onSubmit={handleSubmit((values) => void runLoginAttempt(values))}
         className="space-y-5"
       >
         {authError && (
@@ -91,19 +78,6 @@ function LoginPage() {
           >
             <p className="text-sm font-bold text-danger-ink">Gagal Masuk</p>
             <p className="text-body-sm text-danger-ink">{authError}</p>
-          </div>
-        )}
-
-        {uiPreviewNotice && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-4 rounded-md border border-teal-200 bg-teal-50 space-y-1"
-          >
-            <p className="text-sm font-bold text-teal-800">
-              Mode Antarmuka Sementara
-            </p>
-            <p className="text-body-sm text-teal-900">{uiPreviewNotice}</p>
           </div>
         )}
 
@@ -155,16 +129,6 @@ function LoginPage() {
             )}
             <span>{isLoading ? 'Memproses...' : 'Masuk'}</span>
           </button>
-
-          <button
-            id="login-simulate-error-btn"
-            type="button"
-            disabled={isLoading}
-            onClick={handleSubmit((values) => void runLoginAttempt(values, true))}
-            className="btn btn-outline btn-sm btn-block text-danger border-danger/35 hover:bg-danger-soft"
-          >
-            Uji Tampilan Error Kredensial
-          </button>
         </div>
 
         <div className="pt-4 border-t border-line space-y-2.5 text-xs text-muted">
@@ -177,25 +141,6 @@ function LoginPage() {
             >
               Buat Akun Warga &rarr;
             </Link>
-          </div>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-line/70">
-            <span>Mode Pratinjau UI (Tanpa Sesi Login):</span>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                id="login-preview-user-dashboard-link"
-                to="/dashboard"
-                className="font-semibold text-teal hover:text-teal-800 transition-colors"
-              >
-                Dashboard Warga &rarr;
-              </Link>
-              <Link
-                id="login-preview-admin-dashboard-link"
-                to="/admin"
-                className="font-semibold text-navy hover:text-teal transition-colors"
-              >
-                Dashboard Admin &rarr;
-              </Link>
-            </div>
           </div>
         </div>
       </form>

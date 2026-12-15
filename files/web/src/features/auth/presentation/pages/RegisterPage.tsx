@@ -31,7 +31,6 @@ function RegisterPage() {
   const {
     register,
     handleSubmit,
-    reset,
     setValue,
     control,
     formState: { errors },
@@ -43,20 +42,8 @@ function RegisterPage() {
   const passwordValue = useWatch({ control, name: 'password' }) ?? ''
   const pwdChecks = getPasswordChecks(passwordValue)
 
-  const runRegistrationAttempt = async (
-    values: RegisterSchemaValues,
-    simulateServerError = false,
-  ) => {
+  const runRegistrationAttempt = async (values: RegisterSchemaValues) => {
     setRegisterError('')
-
-    if (simulateServerError) {
-      setValue('password', '')
-      setValue('confirmPassword', '')
-      setRegisterError(
-        'Pendaftaran belum dapat diselesaikan karena alamat email sudah terdaftar atau layanan sedang sibuk. Silakan periksa kembali.',
-      )
-      return
-    }
 
     try {
       const result = await registerMutation.mutateAsync(values)
@@ -72,12 +59,6 @@ function RegisterPage() {
           : 'Pendaftaran belum dapat diselesaikan. Silakan coba kembali.',
       )
     }
-  }
-
-  const handleResetForm = () => {
-    reset(INITIAL_REGISTER_VALUES)
-    setRegisterError('')
-    setRegisteredPreview(null)
   }
 
   return (
@@ -120,17 +101,14 @@ function RegisterPage() {
           </div>
 
           <div className="space-y-2">
-            <span className="badge badge-pending">
+            <span className="badge badge-resolved">
               <span className="badge-dot" aria-hidden="true" />
-              UI Sementara — Belum Terhubung Backend Auth
+              Akun Aktif
             </span>
-            <h2 className="heading-2 pt-1">
-              Validasi Pendaftaran Warga Berhasil!
-            </h2>
+            <h2 className="heading-2 pt-1">Pendaftaran Akun Warga Berhasil!</h2>
             <p className="text-body-sm text-muted max-w-md mx-auto">
-              Formulir registrasi telah tervalidasi dengan benar. Pada tahap
-              integrasi backend Auth nantinya, tautan verifikasi akan dikirimkan
-              ke email Anda.
+              Akun Anda telah terdaftar dan sesi masuk aktif. Anda dapat langsung
+              mengirim laporan atau memantau progres melalui Dashboard Warga.
             </p>
           </div>
 
@@ -149,26 +127,29 @@ function RegisterPage() {
             </div>
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <dt className="text-muted">Peran Akun:</dt>
-              <dd className="badge badge-verified">Masyarakat (Warga)</dd>
+              <dd className="badge badge-verified">
+                {registeredPreview.role === 'admin'
+                  ? 'Pengelola (Admin)'
+                  : 'Masyarakat (Warga)'}
+              </dd>
             </div>
           </dl>
 
           <div className="pt-2 flex flex-col xs:flex-row items-stretch xs:items-center justify-center gap-3">
             <Link
-              id="register-success-login-btn"
-              to="/masuk"
+              id="register-success-dashboard-btn"
+              to={registeredPreview.role === 'admin' ? '/admin' : '/dashboard'}
               className="btn btn-primary"
             >
-              Ke Halaman Masuk
+              Buka Dashboard
             </Link>
-            <button
-              id="register-reset-btn"
-              type="button"
-              onClick={handleResetForm}
+            <Link
+              id="register-success-create-report-btn"
+              to="/buat-laporan"
               className="btn btn-outline"
             >
-              Ulangi Pratinjau Form
-            </button>
+              Buat Laporan
+            </Link>
           </div>
         </div>
       ) : (
@@ -176,7 +157,7 @@ function RegisterPage() {
           id="register-form"
           noValidate
           onSubmit={handleSubmit((values) =>
-            void runRegistrationAttempt(values, false),
+            void runRegistrationAttempt(values),
           )}
           className="space-y-4"
         >
@@ -341,20 +322,8 @@ function RegisterPage() {
                 />
               )}
               <span>
-                {isLoading ? 'Memvalidasi Pendaftaran...' : 'Daftar Akun Warga'}
+                {isLoading ? 'Mendaftarkan Akun...' : 'Daftar Akun Warga'}
               </span>
-            </button>
-
-            <button
-              id="register-simulate-error-btn"
-              type="button"
-              disabled={isLoading}
-              onClick={handleSubmit((values) =>
-                void runRegistrationAttempt(values, true),
-              )}
-              className="btn btn-outline btn-sm btn-block text-danger border-danger/35 hover:bg-danger-soft"
-            >
-              Uji Tampilan Error Registrasi
             </button>
           </div>
         </form>

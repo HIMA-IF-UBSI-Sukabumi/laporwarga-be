@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuthStore } from '@/features/auth/application/authStore'
 import { useUserDashboardReports } from '@/features/user-dashboard/application/useUserDashboard'
 import type { UserDashboardSection } from '@/features/user-dashboard/domain/userDashboard.types'
 import {
@@ -14,8 +15,27 @@ export interface UserDashboardPageProps {
   section?: UserDashboardSection
 }
 
+function getProfileInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'LW'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
+
 function UserDashboardPage({ section = 'overview' }: UserDashboardPageProps) {
-  const user = DUMMY_CURRENT_USER
+  const authUser = useAuthStore((state) => state.user)
+  const user = authUser
+    ? {
+        ...DUMMY_CURRENT_USER,
+        fullName: authUser.fullName,
+        email: authUser.email,
+        initials: getProfileInitials(authUser.fullName),
+        roleLabel:
+          authUser.role === 'admin'
+            ? 'Pengelola (Admin)'
+            : 'Masyarakat (Warga)',
+      }
+    : DUMMY_CURRENT_USER
   const { data: ownedReports = [] } = useUserDashboardReports(user.id)
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -96,7 +116,11 @@ function UserDashboardPage({ section = 'overview' }: UserDashboardPageProps) {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="heading-2">{user.fullName}</h2>
-                  <span className="badge badge-pending">Data Dummy</span>
+                  <span
+                    className={`badge ${authUser ? 'badge-resolved' : 'badge-pending'}`}
+                  >
+                    {authUser ? 'Sesi Aktif' : 'Data Dummy'}
+                  </span>
                 </div>
                 <p className="text-body-sm text-muted">{user.roleLabel}</p>
               </div>

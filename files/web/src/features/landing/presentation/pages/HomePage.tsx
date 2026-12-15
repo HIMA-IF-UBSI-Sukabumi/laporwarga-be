@@ -20,7 +20,7 @@ function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-5">
               <p className="text-eyebrow text-teal-200">
-                Platform Pengaduan Infrastruktur &amp; Fasilitas Umum
+                Platform Pengaduan Infrastruktur &amp; 
               </p>
 
               <h1 className="heading-hero text-white">

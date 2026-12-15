@@ -9,6 +9,8 @@ import {
 import { useAdminDashboardState } from '@/features/admin-dashboard/application/useAdminDashboard'
 import { DUMMY_ADMIN_PROFILE } from '@/features/admin-dashboard/infrastructure/dummyAdminData'
 import AdminModerationModal from '@/features/admin-dashboard/presentation/components/AdminModerationModal'
+import { useAuthStore } from '@/features/auth/application/authStore'
+import { useLogoutMutation } from '@/features/auth/application/useLogout'
 import BrandLogo from '@/shared/ui/BrandLogo'
 
 type AdminNavIconName =
@@ -85,10 +87,27 @@ interface SidebarItem {
   badgeCount?: number
 }
 
+function getAdminInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'AD'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
+
 function AdminDashboardLayout() {
   const location = useLocation()
   const navigate = useNavigate()
-  const admin = DUMMY_ADMIN_PROFILE
+  const authUser = useAuthStore((state) => state.user)
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const isAdminSession = isAuthenticated && authUser?.role === 'admin'
+  const logoutMutation = useLogoutMutation()
+  const admin = authUser
+    ? {
+        ...DUMMY_ADMIN_PROFILE,
+        name: authUser.fullName,
+        initials: getAdminInitials(authUser.fullName),
+      }
+    : DUMMY_ADMIN_PROFILE
 
   const {
     counts,
@@ -98,6 +117,8 @@ function AdminDashboardLayout() {
     setQuickVerifyTarget,
     feedbackBanner,
     setFeedbackBanner,
+    errorBanner,
+    setErrorBanner,
     handleApplyModeration,
     outletContextValue,
   } = useAdminDashboardState()
@@ -406,6 +427,51 @@ function AdminDashboardLayout() {
           id="admin-main-content"
           className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6"
         >
+          {!isAdminSession && (
+            <div
+              role="status"
+              className="card border-warning/45 bg-warning-soft p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-warning-ink">
+                  {isAuthenticated
+                    ? 'Sesi Aktif Bukan Akun Admin'
+                    : 'Anda Belum Masuk sebagai Admin'}
+                </p>
+                <p className="text-body-sm text-warning-ink/90">
+                  {isAuthenticated
+                    ? `Anda sedang masuk sebagai warga (${authUser?.email}). Masuk menggunakan akun Admin untuk memoderasi laporan atau mengelola kategori.`
+                    : 'Silakan masuk menggunakan akun Admin terlebih dahulu agar dapat memoderasi laporan dan menambah, mengubah, atau menghapus kategori.'}
+                </p>
+              </div>
+              <Link
+                id="admin-login-warning-link"
+                to="/masuk"
+                className="btn btn-primary btn-sm shrink-0"
+              >
+                Masuk sebagai Admin
+              </Link>
+            </div>
+          )}
+
+          {errorBanner && (
+            <div
+              role="alert"
+              className="p-3.5 sm:px-5 rounded-lg border border-danger/45 bg-danger-soft text-danger-ink flex items-center justify-between gap-3 text-body-sm"
+            >
+              <span className="font-medium">{errorBanner}</span>
+              <button
+                id="dismiss-admin-error-btn"
+                type="button"
+                onClick={() => setErrorBanner('')}
+                aria-label="Tutup pesan error"
+                className="font-bold px-2 py-0.5 rounded-xs hover:bg-danger/15 cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+          )}
+
           {feedbackBanner && (
             <div
               role="status"
@@ -501,11 +567,11 @@ function AdminDashboardLayout() {
           >
             <div className="space-y-1.5">
               <h2 id="admin-exit-title" className="heading-3">
-                Keluar dari Pratinjau Admin Dashboard?
+                Keluar dari Panel Admin?
               </h2>
               <p className="text-body-sm text-muted">
-                Panel admin ini merupakan pratinjau antarmuka sementara tanpa
-                autentikasi admin palsu. Anda akan diarahkan ke halaman Masuk.
+                Sesi admin Anda akan diakhiri dan Anda akan diarahkan kembali ke
+                halaman Masuk.
               </p>
             </div>
 
@@ -513,6 +579,7 @@ function AdminDashboardLayout() {
               <button
                 id="admin-exit-cancel"
                 type="button"
+                disabled={logoutMutation.isPending}
                 onClick={() => setShowExitConfirm(false)}
                 className="btn btn-outline btn-sm"
               >
@@ -521,13 +588,16 @@ function AdminDashboardLayout() {
               <button
                 id="admin-exit-confirm"
                 type="button"
+                disabled={logoutMutation.isPending}
                 onClick={() => {
-                  setShowExitConfirm(false)
-                  navigate('/masuk')
+                  void logoutMutation.mutateAsync().catch(() => {}).finally(() => {
+                    setShowExitConfirm(false)
+                    navigate('/masuk', { replace: true })
+                  })
                 }}
                 className="btn btn-danger btn-sm"
               >
-                Ya, Ke Halaman Masuk
+                {logoutMutation.isPending ? 'Memproses...' : 'Ya, Keluar'}
               </button>
             </div>
           </div>

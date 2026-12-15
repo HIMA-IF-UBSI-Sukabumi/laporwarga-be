@@ -9,6 +9,7 @@ export const adminCategorySchema = z.object({
     .string()
     .trim()
     .min(10, 'Deskripsi kategori minimal 10 karakter.'),
+  hint: z.string().trim().optional(),
 })
 
 export type AdminCategorySchemaValues = z.infer<typeof adminCategorySchema>

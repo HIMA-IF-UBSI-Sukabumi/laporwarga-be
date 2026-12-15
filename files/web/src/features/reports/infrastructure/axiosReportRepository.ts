@@ -1,4 +1,4 @@
-import { axiosClient } from '@/shared/api/axiosClient'
+import { axiosClient, unwrapApiData } from '@/shared/api/axiosClient'
 import type {
   CreateReportPayload,
   Report,
@@ -16,22 +16,23 @@ export const axiosReportRepository: ReportRepository = {
 
   async getReportById(id: string): Promise<Report | null> {
     const response = await axiosClient.get<Report>(`/reports/${id}`)
-    return response.data
+    return unwrapApiData(response.data)
   },
 
   async createReport(payload: CreateReportPayload): Promise<Report> {
     const formData = new FormData()
-    formData.append('title', payload.title)
+    formData.append('title', payload.title.trim())
     formData.append('category', payload.category)
-    formData.append('description', payload.description)
-    formData.append('address', payload.address)
-    formData.append('latitude', payload.latitude)
-    formData.append('longitude', payload.longitude)
+    formData.append('description', payload.description.trim())
+    formData.append('address', payload.address.trim())
+    formData.append('latitude', payload.latitude.trim())
+    formData.append('longitude', payload.longitude.trim())
     formData.append('photo', payload.photoFile)
 
-    const response = await axiosClient.post<Report>('/reports', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
-    return response.data
+    const response = await axiosClient.post<Report | { data: Report }>(
+      '/reports',
+      formData,
+    )
+    return unwrapApiData(response.data)
   },
 }

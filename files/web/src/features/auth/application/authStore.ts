@@ -1,10 +1,14 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { AuthSessionPreview } from '@/features/auth/domain/auth.types'
+import type {
+  AuthSessionPreview,
+  UserRole,
+} from '@/features/auth/domain/auth.types'
 
 interface AuthUserSummary {
   fullName: string
   email: string
+  role?: UserRole
 }
 
 export interface AuthState {
@@ -26,6 +30,7 @@ export const useAuthStore = create<AuthState>()(
           user: {
             fullName: session.fullName,
             email: session.email,
+            ...(session.role ? { role: session.role } : {}),
           },
           accessToken: session.accessToken ?? null,
           isAuthenticated: Boolean(session.accessToken),
