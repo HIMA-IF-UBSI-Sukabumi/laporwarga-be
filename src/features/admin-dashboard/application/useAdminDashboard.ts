@@ -1,5 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation,  useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
+import { useAuthStore } from '@/features/auth/application/authStore'
 import type {
   AdminActivityLog,
   AdminCategory,
@@ -10,12 +11,95 @@ import type {
   CategoryMutationPayload,
 } from '@/features/admin-dashboard/domain/adminDashboard.types'
 import { adminRepository } from '@/features/admin-dashboard/infrastructure/adminRepositoryProvider'
-import {
-  INITIAL_ADMIN_ACTIVITIES,
-  INITIAL_ADMIN_CATEGORIES,
-  INITIAL_ADMIN_REPORTS,
-} from '@/features/admin-dashboard/infrastructure/dummyAdminData'
+import { axiosClient, unwrapApiList } from '@/shared/api/axiosClient'
+import { fetchCategories } from '@/shared/api/categories'
 import { REPORT_STATUS } from '@/shared/config/designTokens'
+
+interface ApiAdminReport {
+  id: string
+  reportNumber: string
+  title: string
+  category: string
+  categorySlug: string
+  reporterName: string
+  reporterEmail: string
+  date: string
+  reportedAt: string
+  location: string
+  coordinates: { latitude: number | null; longitude: number | null }
+  status: AdminReportItem['status']
+  photo: string
+  photoAlt: string
+  description: string
+  adminResponse: { message: string } | null
+  rejectionReason: string | null
+}
+
+interface ApiAdminReportsResponse {
+  data: ApiAdminReport[]
+  counts: {
+    total: number
+    pending: number
+    processing: number
+    resolved: number
+    rejected: number
+  }
+}
+
+function toAdminReportItem(report: ApiAdminReport): AdminReportItem {
+  const { latitude, longitude } = report.coordinates
+  return {
+    id: report.id,
+    reportNumber: report.reportNumber,
+    title: report.title,
+    category: report.category,
+    categorySlug: report.categorySlug,
+    reporterName: report.reporterName,
+    reporterEmail: report.reporterEmail,
+    date: report.date,
+    reportedAt: report.reportedAt,
+    location: report.location,
+    coordinates:
+      latitude !== null && longitude !== null
+        ? `${latitude}, ${longitude}`
+        : '-',
+    status: report.status,
+    photo: report.photo,
+    photoAlt: report.photoAlt,
+    description: report.description,
+    adminNote: report.adminResponse?.message ?? '',
+    rejectionReason: report.rejectionReason ?? '',
+  }
+}
+
+async function fetchAdminReports() {
+  const response = await axiosClient.get<ApiAdminReportsResponse>(
+    '/admin/reports',
+    { params: { limit: 100 } },
+  )
+  return {
+    reports: response.data.data.map(toAdminReportItem),
+    counts: response.data.counts,
+  }
+}
+
+async function fetchAdminActivities(): Promise<AdminActivityLog[]> {
+  const response = await axiosClient.get<
+    AdminActivityLog[] | { data: AdminActivityLog[] }
+  >('/admin/activities', { params: { limit: 50 } })
+  return unwrapApiList(response.data)
+}
+
+async function fetchAdminCategories(): Promise<AdminCategory[]> {
+  const categories = await fetchCategories()
+  return categories.map((c) => ({
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+    description: c.description,
+    hint: c.hint,
+  }))
+}
 
 function slugifyCategoryName(name: string): string {
   return name
@@ -47,15 +131,49 @@ function buildCategoryPayload(input: {
 export function useAdminDashboardState() {
   const queryClient = useQueryClient()
 
-  const [reports, setReports] = useState<AdminReportItem[]>(
-    INITIAL_ADMIN_REPORTS,
+  const isAdmin = useAuthStore(
+    (state) => state.isAuthenticated && state.user?.role === 'admin',
   )
-  const [categories, setCategories] = useState<AdminCategory[]>(
-    INITIAL_ADMIN_CATEGORIES,
+
+  const reportsQuery = useQuery({
+    queryKey: ['admin-reports'],
+    queryFn: fetchAdminReports,
+    enabled: isAdmin,
+  })
+  const activitiesQuery = useQuery({
+    queryKey: ['admin-activities'],
+    queryFn: fetchAdminActivities,
+    enabled: isAdmin,
+  })
+  const categoriesQuery = useQuery({
+    queryKey: ['categories', 'admin'],
+    queryFn: fetchAdminCategories,
+    enabled: isAdmin,
+  })
+
+  const [reports, setReports] = useState<AdminReportItem[]>([])
+  const [categories, setCategories] = useState<AdminCategory[]>([])
+  const [activities, setActivities] = useState<AdminActivityLog[]>([])
+
+  const [syncedReports, setSyncedReports] = useState(reportsQuery.data)
+  if (reportsQuery.data !== syncedReports) {
+    setSyncedReports(reportsQuery.data)
+    if (reportsQuery.data) setReports(reportsQuery.data.reports)
+  }
+  const [syncedActivities, setSyncedActivities] = useState(
+    activitiesQuery.data,
   )
-  const [activities, setActivities] = useState<AdminActivityLog[]>(
-    INITIAL_ADMIN_ACTIVITIES,
+  if (activitiesQuery.data !== syncedActivities) {
+    setSyncedActivities(activitiesQuery.data)
+    if (activitiesQuery.data) setActivities(activitiesQuery.data)
+  }
+  const [syncedCategories, setSyncedCategories] = useState(
+    categoriesQuery.data,
   )
+  if (categoriesQuery.data !== syncedCategories) {
+    setSyncedCategories(categoriesQuery.data)
+    if (categoriesQuery.data) setCategories(categoriesQuery.data)
+  }
 
   const [inspectingReportId, setInspectingReportId] = useState<string | null>(
     null,
@@ -65,15 +183,19 @@ export function useAdminDashboardState() {
   const [feedbackBanner, setFeedbackBanner] = useState('')
   const [errorBanner, setErrorBanner] = useState('')
 
+  const serverCounts = reportsQuery.data?.counts
   const counts = useMemo<AdminReportCounts>(
-    () => ({
-      total: reports.length,
-      pending: reports.filter((r) => r.status === 'menunggu_verifikasi').length,
-      processing: reports.filter((r) => r.status === 'sedang_diproses').length,
-      resolved: reports.filter((r) => r.status === 'selesai').length,
-      rejected: reports.filter((r) => r.status === 'ditolak').length,
-    }),
-    [reports],
+    () =>
+      serverCounts ?? {
+        total: reports.length,
+        pending: reports.filter((r) => r.status === 'menunggu_verifikasi')
+          .length,
+        processing: reports.filter((r) => r.status === 'sedang_diproses')
+          .length,
+        resolved: reports.filter((r) => r.status === 'selesai').length,
+        rejected: reports.filter((r) => r.status === 'ditolak').length,
+      },
+    [serverCounts, reports],
   )
 
   const inspectingReport = useMemo(
