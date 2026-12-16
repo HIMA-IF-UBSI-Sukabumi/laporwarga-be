@@ -8,7 +8,9 @@
   "type": "module",
   "scripts": {
     "build": "nest build",
+    "db:fresh": "nest build && node dist/shared/infrastructure/database/fresh.js",
     "db:seed": "nest build && node dist/shared/infrastructure/database/seed.js",
+    "db:seed:100": "nest build && node dist/shared/infrastructure/database/seed-100.js",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",

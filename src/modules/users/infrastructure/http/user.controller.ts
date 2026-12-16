@@ -19,11 +19,17 @@ import { ZodValidationPipe } from '../../../../shared/infrastructure/http/zod-va
 import { CreateUserUseCase } from '../../application/create-user.use-case.js';
 import { FindUserUseCase } from '../../application/find-user.use-case.js';
 import type { PublicUser } from '../../domain/user.entity.js';
-import { type CreateUserDTO, createUserSchema, type UpdateUserDTO, updateUserSchema } from './user.schema.js';
+import {
+  type CreateUserDTO,
+  createUserSchema,
+  type FindUsersQueryDTO,
+  findUsersQuerySchema,
+  type UpdateUserDTO,
+  updateUserSchema,
+} from './user.schema.js';
 import { UpdateUserUseCase } from '../../application/update-user.use-case.js';
 import { ApiBearerAuth, ApiBody, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
-import { type PaginationQueryDto, paginationQuerySchema } from '../../../../shared/infrastructure/http/pagination.schema.js';
 import { PaginatedResult } from '../../../../shared/domain/pagination.js';
 import { DeleteUserUseCase } from '../../application/delete-user.use-case.js';
 
@@ -68,10 +74,19 @@ export class UserController {
   @HttpCode(200)
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'search', required: false, type: String })
   findAllUsers(
-    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQueryDto
+    @Query(new ZodValidationPipe(findUsersQuerySchema)) query: FindUsersQueryDTO
   ): Promise<PaginatedResult<PublicUser>> {
     return this.findUserUseCase.all(query);
+  }
+
+  @ApiBearerAuth()
+  @Roles('admin')
+  @Get('full-name/:fullName')
+  @HttpCode(200)
+  findUserByFullName(@Param('fullName') fullName: string): Promise<PublicUser[]> {
+    return this.findUserUseCase.byFullName(fullName);
   }
 
   @ApiBearerAuth()

@@ -9,6 +9,7 @@ function createMockUserPort(overrides: Partial<UserPort> = {}): UserPort {
     findAll: vi.fn(),
     findUserById: vi.fn(),
     findUserByEmail: vi.fn(),
+    findUserByFullName: vi.fn(),
     deleteUser: vi.fn(),
     ...overrides,
   };

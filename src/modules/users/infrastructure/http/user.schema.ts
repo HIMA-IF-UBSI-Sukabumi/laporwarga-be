@@ -1,4 +1,5 @@
 import z from "zod";
+import { paginationQuerySchema } from "../../../../shared/infrastructure/http/pagination.schema.js";
 
 export const createUserSchema = z.object({
   fullName: z
@@ -47,5 +48,10 @@ export const updateUserSchema = z.object({
   message: 'Minimal satu field harus diisi untuk memperbarui pengguna.',
 });
 
+export const findUsersQuerySchema = paginationQuerySchema.extend({
+  search: z.string().trim().optional(),
+});
+
 export type CreateUserDTO = z.infer<typeof createUserSchema>
 export type UpdateUserDTO = z.infer<typeof updateUserSchema>
+export type FindUsersQueryDTO = z.infer<typeof findUsersQuerySchema>

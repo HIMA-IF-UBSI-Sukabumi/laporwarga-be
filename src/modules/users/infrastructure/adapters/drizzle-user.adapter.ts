@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { count, eq } from 'drizzle-orm';
+import { count, eq, ilike, or } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { getPgErrorCode } from '../../../../shared/infrastructure/database/pg-error.js';
 import {
@@ -13,8 +13,12 @@ import type {
   User,
 } from '../../domain/user.entity.js';
 import { EmailAlreadyExistsError } from '../../domain/user.error.js';
-import type { UserPort } from '../../domain/user.port.js';
-import { createPaginatedResult, getPaginationOffset, PaginatedResult, PaginationQuery } from '../../../../shared/domain/pagination.js';
+import type { FindUsersQuery, UserPort } from '../../domain/user.port.js';
+import {
+  createPaginatedResult,
+  getPaginationOffset,
+  PaginatedResult,
+} from '../../../../shared/domain/pagination.js';
 
 function toDomainUser(record: UserRecord): User {
   return {
@@ -56,14 +60,23 @@ export class DrizzleUserAdapter implements UserPort {
     }
   }
 
-  async findAll(query: PaginationQuery): Promise<PaginatedResult<User>> {
+  async findAll(query: FindUsersQuery): Promise<PaginatedResult<User>> {
+    const search = query.search?.trim();
+    const whereClause = search
+      ? or(
+          ilike(users.fullName, `%${search}%`),
+          ilike(users.email, `%${search}%`),
+        )
+      : undefined;
+
     const [rows, [{ total }]] = await Promise.all([
       this.db
         .select()
         .from(users)
-       	.limit(query.limit)
+        .where(whereClause)
+        .limit(query.limit)
         .offset(getPaginationOffset(query)),
-      this.db.select({ total: count() }).from(users),
+      this.db.select({ total: count() }).from(users).where(whereClause),
     ]);
 
     return createPaginatedResult(rows.map(toDomainUser), Number(total), query);
@@ -87,6 +100,15 @@ export class DrizzleUserAdapter implements UserPort {
       .limit(1);
 
     return found ? toDomainUser(found) : undefined;
+  }
+
+  async findUserByFullName(fullName: string): Promise<User[]> {
+    const rows = await this.db
+      .select()
+      .from(users)
+      .where(ilike(users.fullName, `%${fullName.trim()}%`));
+
+    return rows.map(toDomainUser);
   }
 
   async updateUser(

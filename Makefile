@@ -11,7 +11,7 @@ export IMAGE_VERSION
 
 COMPOSE_FILE := docker-compose.$(ENVIRONMENT).yaml
 
-.PHONY: ps sync-web serve down logs shell-app shell-web docker-build-app docker-build-web db-generate db-migrate db-push db-studio db-seed
+.PHONY: ps sync-web serve down logs shell-app shell-web docker-build-app docker-build-web db-generate db-migrate db-push db-studio db-fresh db-seed db-seed-100
 
 ps:
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) ps
@@ -56,9 +56,23 @@ db-push:
 db-studio:
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npx drizzle-kit studio
 
+db-fresh:
+ifeq ($(ENVIRONMENT),production)
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app node dist/shared/infrastructure/database/fresh.js
+else
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npm run db:fresh
+endif
+
 db-seed:
 ifeq ($(ENVIRONMENT),production)
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app node dist/shared/infrastructure/database/seed.js
 else
 	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npm run db:seed
+endif
+
+db-seed-100:
+ifeq ($(ENVIRONMENT),production)
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app node dist/shared/infrastructure/database/seed-100.js
+else
+	docker compose -f $(COMPOSE_FILE) -p $(DOCKER_NAME) exec app npm run db:seed:100
 endif

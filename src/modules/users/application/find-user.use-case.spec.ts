@@ -10,6 +10,7 @@ function createMockUserPort(overrides: Partial<UserPort> = {}): UserPort {
     findAll: vi.fn(),
     findUserById: vi.fn(),
     findUserByEmail: vi.fn(),
+    findUserByFullName: vi.fn(),
     deleteUser: vi.fn(),
     ...overrides,
   };
@@ -93,5 +94,36 @@ describe('FindUserUseCase', () => {
     await expect(useCase.byEmail('missing@email.com')).rejects.toThrow(
       UserNotFoundError,
     );
+  });
+
+  it('forwards search query in all()', async () => {
+    const meta = { total: 1, page: 1, limit: 10, totalPages: 1 };
+    const findAllMock = vi.fn().mockResolvedValue({ data: [existingUser], meta });
+    const userPort = createMockUserPort({
+      findAll: findAllMock,
+    });
+
+    const useCase = new FindUserUseCase(userPort);
+    const result = await useCase.all({ page: 1, limit: 10, search: 'Budi' });
+
+    expect(findAllMock).toHaveBeenCalledWith({
+      page: 1,
+      limit: 10,
+      search: 'Budi',
+    });
+    expect(result).toEqual({ data: [publicUser], meta });
+  });
+
+  it('returns matching public users in byFullName()', async () => {
+    const findUserByFullNameMock = vi.fn().mockResolvedValue([existingUser]);
+    const userPort = createMockUserPort({
+      findUserByFullName: findUserByFullNameMock,
+    });
+
+    const useCase = new FindUserUseCase(userPort);
+    const result = await useCase.byFullName('Budi');
+
+    expect(findUserByFullNameMock).toHaveBeenCalledWith('Budi');
+    expect(result).toEqual([publicUser]);
   });
 });
