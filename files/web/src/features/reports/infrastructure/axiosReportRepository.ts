@@ -1,4 +1,4 @@
-import { axiosClient, unwrapApiData } from '@/shared/api/axiosClient'
+import { axiosClient, unwrapApiData, ApiError, unwrapApiList } from '@/shared/api/axiosClient'
 import type {
   CreateReportPayload,
   Report,
@@ -7,16 +7,34 @@ import type {
 import type { ReportRepository } from '@/features/reports/domain/reportRepository'
 
 export const axiosReportRepository: ReportRepository = {
-  async getPublicReports(params?: ReportFilterParams): Promise<Report[]> {
-    const response = await axiosClient.get<Report[]>('/reports', {
-      params,
-    })
-    return response.data
+ async getPublicReports(params?: ReportFilterParams): Promise<Report[]> {
+    const query: Record<string, string | number> = { limit: 100 }
+    if (params?.search?.trim()) query.search = params.search.trim()
+    if (params?.category && params.category !== 'all') {
+      query.category = params.category
+    }
+    if (params?.status && params.status !== 'all') {
+      query.status = params.status
+    }
+    if (params?.area && params.area !== 'all') query.area = params.area
+
+    const response = await axiosClient.get<Report[] | { data: Report[] }>(
+      '/reports',
+      { params: query },
+    )
+    return unwrapApiList(response.data)
   },
 
   async getReportById(id: string): Promise<Report | null> {
-    const response = await axiosClient.get<Report>(`/reports/${id}`)
-    return unwrapApiData(response.data)
+    try {
+      const response = await axiosClient.get<Report | { data: Report }>(
+        `/reports/${id}`,
+      )
+      return unwrapApiData(response.data)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null
+      throw error
+    }
   },
 
   async createReport(payload: CreateReportPayload): Promise<Report> {

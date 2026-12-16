@@ -1,18 +1,26 @@
 import { Link } from 'react-router-dom'
 import heroIllustration from '@/assets/hero-neighborhood.svg'
 import {
-  DUMMY_RECENT_REPORTS,
-  DUMMY_SUMMARY_STATS,
-  HOW_IT_WORKS_STEPS,
-} from '@/features/landing/infrastructure/dummyLandingData'
+  useLandingCategories,
+  useLandingStats,
+} from '@/features/landing/application/useLandingData'
+import { HOW_IT_WORKS_STEPS } from '@/features/landing/infrastructure/dummyLandingData'
 import CategoryCard from '@/features/landing/presentation/components/CategoryCard'
 import StatCard from '@/features/landing/presentation/components/StatCard'
 import StepCard from '@/features/landing/presentation/components/StepCard'
-import { REPORT_CATEGORIES } from '@/features/reports/infrastructure/dummyReportsData'
+import { useExploreReports } from '@/features/reports/application/useExploreReports'
 import ReportCard from '@/features/reports/presentation/components/ReportCard'
 import SectionHeader from '@/shared/ui/SectionHeader'
 
 function HomePage() {
+  const statsQuery = useLandingStats()
+  const categoriesQuery = useLandingCategories()
+  const recentQuery = useExploreReports({})
+
+  const stats = statsQuery.data ?? []
+  const categories = categoriesQuery.data ?? []
+  const recentReports = (recentQuery.data ?? []).slice(0, 3)
+
   return (
     <div className="flex flex-col">
       <section className="bg-navy text-white py-12 sm:py-16 lg:py-20 border-b border-navy-900">
@@ -20,7 +28,7 @@ function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-5">
               <p className="text-eyebrow text-teal-200">
-                Platform Pengaduan Infrastruktur &amp; 
+                Platform Pengaduan Infrastruktur &amp; Fasilitas Umum
               </p>
 
               <h1 className="heading-hero text-white">
@@ -87,10 +95,6 @@ function HomePage() {
           <div className="max-w-2xl space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
               <p className="text-eyebrow text-teal">Ringkasan Pantauan</p>
-              <span className="badge badge-pending">
-                <span className="badge-dot" aria-hidden="true" />
-                Data Dummy (Belum Terhubung Database)
-              </span>
             </div>
             <h2 id="heading-statistik" className="heading-1">
               Statistik Penanganan Laporan
@@ -101,15 +105,23 @@ function HomePage() {
             </p>
           </div>
 
+          {statsQuery.isLoading && (
+            <p className="text-body text-muted">Memuat statistik…</p>
+          )}
+          {statsQuery.isError && (
+            <p className="text-body text-muted">
+              Statistik belum dapat dimuat. Coba muat ulang halaman.
+            </p>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {DUMMY_SUMMARY_STATS.map((stat) => (
+            {stats.map((stat) => (
               <StatCard
                 key={stat.id}
                 label={stat.label}
                 value={stat.value}
                 note={stat.note}
                 accentClass={stat.accentClass}
-                isDummy
               />
             ))}
           </div>
@@ -130,7 +142,7 @@ function HomePage() {
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {REPORT_CATEGORIES.map((category) => (
+            {categories.map((category) => (
               <CategoryCard key={category.id} category={category} />
             ))}
           </div>
@@ -161,7 +173,7 @@ function HomePage() {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {DUMMY_RECENT_REPORTS.map((report) => (
+            {recentReports.map((report) => (
               <ReportCard key={report.id} report={report} />
             ))}
           </div>
