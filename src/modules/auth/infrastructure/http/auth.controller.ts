@@ -7,7 +7,12 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
-import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
 import { GetProfileUseCase } from '../../application/get-profile.use-case.js';
@@ -33,6 +38,7 @@ export class AuthController {
   ) {}
 
   @Public()
+  @ApiOperation({ summary: 'Registrasi akun warga baru' })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('register')
   @ApiBody({ schema: zodToSwaggerSchema(registerSchema) })
@@ -42,6 +48,7 @@ export class AuthController {
   }
 
   @Public()
+  @ApiOperation({ summary: 'Masuk untuk mendapatkan access token' })
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('login')
   @HttpCode(200)
@@ -52,12 +59,14 @@ export class AuthController {
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Ambil profil pengguna yang sedang login' })
   @Get('me')
   me(@CurrentUser() user: PublicUser): Promise<PublicUser> {
     return this.getProfileUseCase.execute(user.id);
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Keluar dari sesi' })
   @Post('logout')
   @HttpCode(200)
   logout(): { message: string } {

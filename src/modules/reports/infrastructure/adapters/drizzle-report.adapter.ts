@@ -253,6 +253,22 @@ export class DrizzleReportAdapter implements ReportPort {
     return mapToPublicReport(row, updatesMap.get(row.id) ?? []);
   }
 
+  async findByIdForOwner(
+    id: string,
+    userId: string,
+  ): Promise<PublicReport | undefined> {
+    const [row] = await this.db
+      .select(this.publicSelectFields())
+      .from(reports)
+      .innerJoin(categories, eq(reports.categoryId, categories.id))
+      .where(and(eq(reports.id, id), eq(reports.userId, userId)))
+      .limit(1);
+
+    if (!row) return undefined;
+    const updatesMap = await this.loadUpdatesForReports([row.id]);
+    return mapToPublicReport(row, updatesMap.get(row.id) ?? []);
+  }
+
   async findByOwner(
     userId: string,
     query: PaginationQuery,
@@ -397,6 +413,36 @@ export class DrizzleReportAdapter implements ReportPort {
     return {
       ...createPaginatedResult(data, Number(total), filter),
       counts,
+    };
+  }
+
+  async findAdminReportById(id: string): Promise<AdminReport | undefined> {
+    const [row] = await this.db
+      .select({
+        ...this.publicSelectFields(),
+        ownerId: reports.userId,
+        latitude: reports.latitude,
+        longitude: reports.longitude,
+        reporterName: users.fullName,
+        reporterEmail: users.email,
+      })
+      .from(reports)
+      .innerJoin(categories, eq(reports.categoryId, categories.id))
+      .innerJoin(users, eq(reports.userId, users.id))
+      .where(eq(reports.id, id))
+      .limit(1);
+
+    if (!row) return undefined;
+    const updatesMap = await this.loadUpdatesForReports([row.id]);
+    return {
+      ...mapToPublicReport(row, updatesMap.get(row.id) ?? []),
+      ownerId: row.ownerId,
+      reporterName: row.reporterName,
+      reporterEmail: row.reporterEmail,
+      coordinates: {
+        latitude: row.latitude,
+        longitude: row.longitude,
+      },
     };
   }
 

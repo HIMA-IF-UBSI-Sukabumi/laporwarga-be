@@ -4,6 +4,7 @@ import type {
 } from '../../../shared/domain/pagination.js';
 import type {
   AdminActivityItem,
+  AdminReport,
   AdminReportsResult,
   PublicReport,
   ReportStats,
@@ -53,6 +54,7 @@ export interface ReportPort {
   create(data: CreateReportData): Promise<PublicReport>;
   findPublic(filter: PublicReportFilter): Promise<PaginatedResult<PublicReport>>;
   findPublicById(id: string): Promise<PublicReport | undefined>;
+  findByIdForOwner(id: string, userId: string): Promise<PublicReport | undefined>;
   findByOwner(
     userId: string,
     query: PaginationQuery,
@@ -61,6 +63,7 @@ export interface ReportPort {
   findAdminReports(
     filter: PublicReportFilter,
   ): Promise<PaginatedResult<AdminReportsResult['reports'][number]> & { counts: AdminReportsResult['counts'] }>;
+  findAdminReportById(id: string): Promise<AdminReport | undefined>;
   moderate(data: ModerateReportData): Promise<PublicReport | undefined>;
   findAdminActivities(limit: number): Promise<AdminActivityItem[]>;
 }

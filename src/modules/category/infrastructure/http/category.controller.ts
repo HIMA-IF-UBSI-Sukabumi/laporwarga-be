@@ -13,7 +13,14 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { Public } from '@nestjs/authentication';
-import { ApiBearerAuth, ApiBody, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
 import type { PaginatedResult } from '../../../../shared/domain/pagination.js';
 import {
@@ -47,6 +54,7 @@ export class CategoryController {
   ) {}
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Buat kategori baru (Admin)' })
   @Post()
   @HttpCode(201)
   @Roles('admin')
@@ -56,6 +64,7 @@ export class CategoryController {
     return this.createCategoryUseCase.execute(body);
   }
 
+  @ApiOperation({ summary: 'Daftar semua kategori' })
   @Get()
   @HttpCode(200)
   @Public()
@@ -68,6 +77,8 @@ export class CategoryController {
     return this.findCategoryUseCase.findAll(query);
   }
 
+  @ApiOperation({ summary: 'Detail kategori berdasarkan slug' })
+  @ApiParam({ name: 'slug', type: String })
   @Get(':slug')
   @HttpCode(200)
   @Public()
@@ -78,6 +89,8 @@ export class CategoryController {
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Perbarui kategori (Admin)' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @Patch(':id')
   @HttpCode(200)
   @Roles('admin')
@@ -90,6 +103,8 @@ export class CategoryController {
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Hapus kategori (Admin)' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @Delete(':id')
   @HttpCode(200)
   @Roles('admin')

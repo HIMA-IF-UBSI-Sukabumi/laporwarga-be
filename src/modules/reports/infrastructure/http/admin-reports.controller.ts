@@ -9,7 +9,14 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
-import { ApiBearerAuth, ApiBody, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
 import type { PaginatedResult } from '../../../../shared/domain/pagination.js';
 import { Roles } from '../../../../shared/infrastructure/http/roles.decorator.js';
@@ -18,6 +25,7 @@ import { ZodValidationPipe } from '../../../../shared/infrastructure/http/zod-va
 import type { PublicUser } from '../../../users/domain/user.entity.js';
 import { GetAdminActivitiesUseCase } from '../../application/get-admin-activities.use-case.js';
 import { GetAdminReportsUseCase } from '../../application/get-admin-reports.use-case.js';
+import { GetReportDetailUseCase } from '../../application/get-report-detail.use-case.js';
 import { ModerateReportUseCase } from '../../application/moderate-report.use-case.js';
 import type {
   AdminActivityItem,
@@ -42,10 +50,12 @@ import {
 export class AdminReportsController {
   constructor(
     private readonly getAdminReportsUseCase: GetAdminReportsUseCase,
+    private readonly getReportDetailUseCase: GetReportDetailUseCase,
     private readonly moderateReportUseCase: ModerateReportUseCase,
     private readonly getAdminActivitiesUseCase: GetAdminActivitiesUseCase,
   ) {}
 
+  @ApiOperation({ summary: 'Daftar semua laporan untuk admin' })
   @Get('reports')
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
@@ -60,6 +70,15 @@ export class AdminReportsController {
     return this.getAdminReportsUseCase.execute(query);
   }
 
+  @ApiOperation({ summary: 'Detail laporan untuk admin (semua status)' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
+  @Get('reports/:id')
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<AdminReport> {
+    return this.getReportDetailUseCase.forAdmin(id);
+  }
+
+  @ApiOperation({ summary: 'Moderasi status laporan (Admin)' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @Patch('reports/:id/moderate')
   @ApiBody({ schema: zodToSwaggerSchema(moderateReportSchema) })
   moderate(
@@ -76,6 +95,7 @@ export class AdminReportsController {
     });
   }
 
+  @ApiOperation({ summary: 'Riwayat aktivitas moderasi admin' })
   @Get('activities')
   @ApiQuery({ name: 'limit', required: false, type: Number })
   activities(

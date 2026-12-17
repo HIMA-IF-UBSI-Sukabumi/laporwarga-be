@@ -28,7 +28,14 @@ import {
   updateUserSchema,
 } from './user.schema.js';
 import { UpdateUserUseCase } from '../../application/update-user.use-case.js';
-import { ApiBearerAuth, ApiBody, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { zodToSwaggerSchema } from '../../../../shared/infrastructure/http/swagger-zod.js';
 import { PaginatedResult } from '../../../../shared/domain/pagination.js';
 import { DeleteUserUseCase } from '../../application/delete-user.use-case.js';
@@ -45,6 +52,7 @@ export class UserController {
   ) { }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Buat pengguna baru (Admin)' })
   @Roles('admin')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post()
@@ -56,6 +64,8 @@ export class UserController {
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Perbarui data pengguna (Admin)' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @Roles('admin')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Put(':id')
@@ -69,6 +79,7 @@ export class UserController {
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Daftar semua pengguna dengan pagination & search (Admin)' })
   @Roles('admin')
   @Get()
   @HttpCode(200)
@@ -82,6 +93,8 @@ export class UserController {
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Cari pengguna berdasarkan nama lengkap (Admin)' })
+  @ApiParam({ name: 'fullName', type: String })
   @Roles('admin')
   @Get('full-name/:fullName')
   @HttpCode(200)
@@ -90,6 +103,8 @@ export class UserController {
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Detail pengguna berdasarkan ID (Admin)' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @Roles('admin')
   @Get(':id')
   @HttpCode(200)
@@ -98,6 +113,8 @@ export class UserController {
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Detail pengguna berdasarkan email (Admin)' })
+  @ApiParam({ name: 'email', type: String })
   @Roles('admin')
   @Get('email/:email')
   @HttpCode(200)
@@ -106,6 +123,8 @@ export class UserController {
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Hapus pengguna (Admin)' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @Roles('admin')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Delete(':id')

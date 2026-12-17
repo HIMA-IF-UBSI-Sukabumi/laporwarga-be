@@ -16,6 +16,8 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiConsumes,
+  ApiOperation,
+  ApiParam,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
@@ -53,6 +55,7 @@ export class ReportsController {
   ) {}
 
   @Public()
+  @ApiOperation({ summary: 'Daftar laporan publik (termoderasi)' })
   @Get()
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
@@ -68,12 +71,14 @@ export class ReportsController {
   }
 
   @Public()
+  @ApiOperation({ summary: 'Statistik laporan publik' })
   @Get('stats')
   getStats(): Promise<ReportStats> {
     return this.getReportStatsUseCase.execute();
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Daftar laporan milik pengguna yang sedang login' })
   @Get('my')
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
@@ -85,13 +90,27 @@ export class ReportsController {
     return this.getMyReportsUseCase.execute(user.id, query);
   }
 
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Detail laporan milik pengguna yang sedang login (semua status)' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
+  @Get('my/:id')
+  findMyReportById(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: PublicUser,
+  ): Promise<PublicReport> {
+    return this.getReportDetailUseCase.forOwner(id, user.id);
+  }
+
   @Public()
+  @ApiOperation({ summary: 'Detail laporan publik berdasarkan ID' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @Get(':id')
   findById(@Param('id', ParseUUIDPipe) id: string): Promise<PublicReport> {
     return this.getReportDetailUseCase.execute(id);
   }
 
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Buat laporan baru' })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
