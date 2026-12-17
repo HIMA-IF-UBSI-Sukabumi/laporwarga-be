@@ -4,7 +4,7 @@ import type {
   PaginationQuery,
 } from '../../../shared/domain/pagination.js';
 import type { PublicReport } from '../domain/report.entity.js';
-import { REPORT_PORT, type ReportPort } from '../domain/report.port.js';
+import { PublicReportFilter, REPORT_PORT, type ReportPort } from '../domain/report.port.js';
 
 @Injectable()
 export class GetMyReportsUseCase {
@@ -13,7 +13,8 @@ export class GetMyReportsUseCase {
   execute(
     userId: string,
     query: PaginationQuery,
+    filter: PublicReportFilter,
   ): Promise<PaginatedResult<PublicReport>> {
-    return this.reportPort.findByOwner(userId, query);
+    return this.reportPort.findByOwner(userId, query, filter);
   }
 }

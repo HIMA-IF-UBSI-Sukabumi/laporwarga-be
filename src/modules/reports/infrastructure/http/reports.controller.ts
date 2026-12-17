@@ -35,7 +35,7 @@ import { GetPublicReportsUseCase } from '../../application/get-public-reports.us
 import { GetReportDetailUseCase } from '../../application/get-report-detail.use-case.js';
 import { GetReportStatsUseCase } from '../../application/get-report-stats.use-case.js';
 import type { PublicReport, ReportStats } from '../../domain/report.entity.js';
-import type { UploadedPhotoFile } from '../../domain/report.port.js';
+import type { PublicReportFilter, UploadedPhotoFile } from '../../domain/report.port.js';
 import {
   type CreateReportDto,
   createReportSchema,
@@ -82,12 +82,18 @@ export class ReportsController {
   @Get('my')
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({ name: 'category', required: false, type: String })
+  @ApiQuery({ name: 'status', required: false, type: String })
+  @ApiQuery({ name: 'area', required: false, type: String })
   findMyReports(
     @CurrentUser() user: PublicUser,
     @Query(new ZodValidationPipe(paginationQuerySchema))
     query: PaginationQueryDto,
+    @Query(new ZodValidationPipe(reportFilterQuerySchema))
+    filter: PublicReportFilter,
   ): Promise<PaginatedResult<PublicReport>> {
-    return this.getMyReportsUseCase.execute(user.id, query);
+    return this.getMyReportsUseCase.execute(user.id, query, filter);
   }
 
   @ApiBearerAuth()

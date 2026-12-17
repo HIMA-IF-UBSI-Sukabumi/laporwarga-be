@@ -272,8 +272,11 @@ export class DrizzleReportAdapter implements ReportPort {
   async findByOwner(
     userId: string,
     query: PaginationQuery,
+    filter: PublicReportFilter,
   ): Promise<PaginatedResult<PublicReport>> {
-    const whereClause = eq(reports.userId, userId);
+    const conditions: SQL[] = [eq(reports.userId, userId)];
+    this.appendFilterConditions(conditions, filter);
+    const whereClause = and(...conditions);
 
     const [rows, [{ total }]] = await Promise.all([
       this.db

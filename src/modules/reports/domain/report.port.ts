@@ -58,6 +58,7 @@ export interface ReportPort {
   findByOwner(
     userId: string,
     query: PaginationQuery,
+    filter: PublicReportFilter
   ): Promise<PaginatedResult<PublicReport>>;
   getStats(): Promise<ReportStats>;
   findAdminReports(
