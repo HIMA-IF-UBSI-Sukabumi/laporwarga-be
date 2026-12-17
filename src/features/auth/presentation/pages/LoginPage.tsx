@@ -139,7 +139,7 @@ function LoginPage() {
               to="/daftar"
               className="font-semibold text-navy hover:text-teal transition-colors"
             >
-              Buat Akun Warga &rarr;
+              Buat Akun Warga
             </Link>
           </div>
         </div>

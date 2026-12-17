@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useReportDetail } from '@/features/reports/application/useReportDetail'
-import { DUMMY_STATUS_SHOWCASE_LINKS } from '@/features/reports/infrastructure/dummyReportsData'
 import ReportTimeline from '@/features/reports/presentation/components/ReportTimeline'
 import EmptyState from '@/shared/ui/EmptyState'
 import StatusBadge from '@/shared/ui/StatusBadge'
+import { formatDateTime } from '@/shared/utils/dateFormatter'
 
 function ReportDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -57,7 +57,7 @@ function ReportDetailPage() {
         <div className="lw-container">
           <EmptyState
             title="Laporan Tidak Ditemukan"
-            description={`Contoh laporan dengan ID "${id ?? ''}" tidak tersedia pada data simulasi. Silakan kembali ke halaman daftar laporan masyarakat.`}
+            description={`Laporan dengan ID "${id ?? ''}" tidak ditemukan. Silakan kembali ke halaman daftar laporan masyarakat.`}
           />
           <div className="mt-6 text-center">
             <Link
@@ -106,43 +106,11 @@ function ReportDetailPage() {
               #{report.reportNumber}
             </span>
           </div>
-
-          <span className="badge badge-pending self-start md:self-auto">
-            <span className="badge-dot" aria-hidden="true" />
-            Data Dummy (Simulasi UI — Bukan Laporan Nyata)
-          </span>
         </div>
       </section>
 
       <section className="lw-section flex-1">
         <div className="lw-container space-y-6">
-          <div
-            aria-label="Contoh Variasi Status Laporan Dummy"
-            className="card p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface"
-          >
-            <span className="text-xs font-semibold text-muted">
-              Uji Variasi Status Dummy:
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {DUMMY_STATUS_SHOWCASE_LINKS.map((sample) => {
-                const isActiveSample = sample.id === report.id
-                return (
-                  <Link
-                    key={sample.id}
-                    id={`sample-status-link-${sample.id}`}
-                    to={`/laporan/${sample.id}`}
-                    replace
-                    className={`btn btn-sm min-h-8 px-2.5 text-xs ${
-                      isActiveSample ? 'btn-navy' : 'btn-outline'
-                    }`}
-                  >
-                    {sample.label}
-                  </Link>
-                )
-              })}
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             <div className="lg:col-span-7 space-y-6">
               <div className="card p-5 sm:p-7 space-y-4">
@@ -208,7 +176,7 @@ function ReportDetailPage() {
                       <rect x="3" y="4" width="18" height="18" rx="2" />
                       <path d="M16 2v4M8 2v4M3 10h18" />
                     </svg>
-                    <time>{report.reportedAt || report.date}</time>
+                    <time>{formatDateTime(report.reportedAt || report.date)}</time>
                   </div>
                 </div>
               </div>
@@ -220,11 +188,6 @@ function ReportDetailPage() {
                     alt={report.photoAlt}
                     className="w-full h-full object-cover"
                   />
-                  {report.isDummy && (
-                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-xs bg-navy/90 text-white text-[11px] font-bold uppercase tracking-wider">
-                      Ilustrasi Bukti (Data Dummy)
-                    </span>
-                  )}
                 </div>
                 <figcaption className="px-5 py-3 text-xs text-muted bg-surface flex items-center justify-between gap-2 flex-wrap">
                   <span>Dokumentasi visual kondisi fasilitas umum</span>
@@ -232,7 +195,7 @@ function ReportDetailPage() {
                 </figcaption>
               </figure>
 
-              <div className="card">
+              <div className="card mt-6">
                 <div className="card-header">
                   <h2 className="heading-3">Deskripsi Permasalahan</h2>
                 </div>
@@ -333,7 +296,7 @@ function ReportDetailPage() {
                           {report.adminResponse.responder}
                         </span>
                         <time className="text-muted">
-                          {report.adminResponse.updatedAt}
+                          {formatDateTime(report.adminResponse.updatedAt)}
                         </time>
                       </div>
 

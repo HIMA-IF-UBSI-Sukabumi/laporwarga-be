@@ -176,7 +176,7 @@ function LocationPicker({
 
   const handleUseSampleCoordinates = () => {
     onCoordinatesChange('-6.208800', '106.845600')
-    setGeoStatus('Contoh koordinat simulasi berhasil diterapkan.')
+    setGeoStatus('Koordinat lokasi berhasil diterapkan.')
   }
 
   const handleCanvasPadClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -194,7 +194,7 @@ function LocationPicker({
     ).toFixed(6)
 
     onCoordinatesChange(pickedLat, pickedLng)
-    setGeoStatus('Titik koordinat dipilih melalui kanvas simulasi.')
+    setGeoStatus('Titik koordinat berhasil dipilih pada peta.')
   }
 
   const numericLat = Number(latitude)
@@ -320,7 +320,7 @@ function LocationPicker({
             id="interactive-coordinate-pad"
             role="button"
             tabIndex={0}
-            aria-label="Area pemilihan titik koordinat simulasi. Klik untuk menaruh penanda lokasi."
+            aria-label="Area pemilihan titik koordinat lokasi. Klik untuk menaruh penanda lokasi."
             onClick={handleCanvasPadClick}
             onKeyDown={(event) => {
               if (event.key === 'Enter' || event.key === ' ') {
@@ -414,7 +414,7 @@ function LocationPicker({
             ) : (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-4">
                 <span className="px-3 py-1.5 rounded-md bg-surface/92 border border-line text-xs font-medium text-navy shadow-xs">
-                  Ketuk di sini untuk memilih titik koordinat simulasi
+                  Ketuk di sini untuk memilih titik koordinat lokasi
                 </span>
               </div>
             )}

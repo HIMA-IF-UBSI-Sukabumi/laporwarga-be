@@ -1,4 +1,4 @@
-import type { ReportStatus } from '@/shared/types/common'
+import type { PaginationParams, ReportStatus } from '@/shared/types/common'
 
 export interface ReportTimelineEntry {
   time: string
@@ -24,7 +24,6 @@ export interface Report {
   ownerId?: string
   code: string
   reportNumber: string
-  isDummy: boolean
   isPublicModerated?: boolean
   title: string
   category: string
@@ -73,7 +72,7 @@ export interface CreateReportValidationErrors {
   agreed?: string
 }
 
-export interface ReportFilterParams {
+export interface ReportFilterParams extends PaginationParams {
   search?: string
   category?: string
   status?: string
@@ -85,4 +84,11 @@ export interface ReportCategorySummary {
   name: string
   description: string
   count: number
+}
+
+export interface PublicCategoryMeta {
+  id: string
+  name: string
+  description: string
+  iconType: 'road' | 'lamp' | 'drainage' | 'trash' | 'facility'
 }

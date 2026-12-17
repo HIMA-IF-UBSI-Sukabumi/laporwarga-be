@@ -174,13 +174,7 @@ function CreateReportPage() {
     <div className="flex flex-col flex-1 bg-canvas">
       <section className="bg-surface border-b border-line py-8">
         <div className="lw-container max-w-4xl space-y-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <p className="text-eyebrow text-teal">Formulir Pengaduan Warga</p>
-            <span className="badge badge-verified">
-              <span className="badge-dot" aria-hidden="true" />
-              Layanan Pelaporan Aktif
-            </span>
-          </div>
+          <p className="text-eyebrow text-teal">Formulir Pengaduan Warga</p>
 
           <h1 className="heading-1">Buat Laporan Permasalahan Lingkungan</h1>
           <p className="text-body text-muted max-w-2xl">

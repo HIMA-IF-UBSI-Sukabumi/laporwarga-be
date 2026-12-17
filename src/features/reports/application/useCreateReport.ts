@@ -13,6 +13,7 @@ export function useCreateReportMutation() {
       void queryClient.invalidateQueries({ queryKey: reportKeys.lists() })
       void queryClient.invalidateQueries({ queryKey: ['user-dashboard'] })
       void queryClient.invalidateQueries({ queryKey: ['admin-reports'] })
+      void queryClient.invalidateQueries({ queryKey: ['landing', 'stats'] })
     },
   })
 }

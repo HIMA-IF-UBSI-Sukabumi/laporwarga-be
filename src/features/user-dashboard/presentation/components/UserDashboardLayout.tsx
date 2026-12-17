@@ -8,7 +8,6 @@ import {
 } from 'react-router-dom'
 import { useAuthStore } from '@/features/auth/application/authStore'
 import { useLogoutMutation } from '@/features/auth/application/useLogout'
-import { DUMMY_CURRENT_USER } from '@/features/user-dashboard/infrastructure/dummyUserDashboardData'
 import BrandLogo from '@/shared/ui/BrandLogo'
 
 type DashboardIconName =
@@ -39,12 +38,6 @@ const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
     label: 'Laporan Saya',
     to: '/dashboard/laporan-saya',
     icon: 'reports',
-  },
-  {
-    id: 'buat-laporan',
-    label: 'Buat Laporan',
-    to: '/buat-laporan',
-    icon: 'create',
   },
   {
     id: 'profil-saya',
@@ -115,14 +108,13 @@ function UserDashboardLayout() {
   const [showLogoutModal, setShowLogoutModal] = useState(false)
 
   const isMobileDrawerOpen = openDrawerPathname === location.pathname
-  const user = authUser
-    ? {
-        ...DUMMY_CURRENT_USER,
-        fullName: authUser.fullName,
-        email: authUser.email,
-        initials: getInitials(authUser.fullName),
-      }
-    : DUMMY_CURRENT_USER
+  const user = {
+    fullName: authUser?.fullName ?? 'Pengguna Warga',
+    email: authUser?.email ?? '-',
+    initials: getInitials(authUser?.fullName ?? 'Warga'),
+    roleLabel:
+      authUser?.role === 'admin' ? 'Pengelola (Admin)' : 'Masyarakat (Warga)',
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -203,7 +195,7 @@ function UserDashboardLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 min-h-11 px-3.5 py-2.5 rounded-md text-sm transition-colors no-underline ${
                   isActive
-                    ? 'bg-teal-50 text-teal-800 font-semibold border-l-3 border-teal'
+                    ? 'bg-teal-50 text-teal-800 font-semibold'
                     : 'text-ink-secondary font-medium hover:bg-surface-subtle hover:text-navy'
                 }`
               }
@@ -243,9 +235,7 @@ function UserDashboardLayout() {
               <p className="text-sm font-semibold text-ink truncate">
                 {user.fullName}
               </p>
-              <p className="text-xs text-muted truncate">
-                Contoh Akun Warga (Dummy)
-              </p>
+              <p className="text-xs text-muted truncate">{user.roleLabel}</p>
             </div>
           </div>
 
@@ -261,16 +251,11 @@ function UserDashboardLayout() {
         </div>
       </aside>
 
-      <div className="lg:hidden sticky top-0 z-30 bg-surface border-b border-line shadow-xs">
+      <div className="lg:hidden sticky top-0 z-30 bg-surface border-b border-line">
         <div className="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <BrandLogo id="dashboard-mobile-brand" theme="light" />
 
           <div className="flex items-center gap-2">
-            <span className="hidden xs:inline-flex badge badge-pending">
-              <span className="badge-dot" aria-hidden="true" />
-              UI Sementara
-            </span>
-
             <button
               id="dashboard-mobile-menu-btn"
               type="button"
@@ -354,9 +339,7 @@ function UserDashboardLayout() {
                   <p className="text-sm font-semibold text-ink">
                     {user.fullName}
                   </p>
-                  <p className="text-xs text-muted">
-                    {user.email} &middot; Data Dummy
-                  </p>
+                  <p className="text-xs text-muted">{user.email}</p>
                 </div>
               </div>
 
@@ -405,15 +388,9 @@ function UserDashboardLayout() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="hidden lg:flex h-16 px-8 bg-surface border-b border-line items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="badge badge-pending">
-              <span className="badge-dot" aria-hidden="true" />
-              UI Sementara — Belum Terhubung Backend Auth
-            </span>
-            <span className="text-xs text-muted">
-              Menampilkan data contoh khusus milik satu pengguna warga
-            </span>
-          </div>
+          <p className="text-xs font-medium text-muted">
+            Dashboard Akun Warga
+          </p>
 
           <div className="flex items-center gap-4">
             <Link

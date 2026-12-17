@@ -1,14 +1,24 @@
-import { axiosClient, unwrapApiData, ApiError, unwrapApiList } from '@/shared/api/axiosClient'
 import type {
   CreateReportPayload,
   Report,
   ReportFilterParams,
 } from '@/features/reports/domain/report.types'
 import type { ReportRepository } from '@/features/reports/domain/reportRepository'
+import {
+  ApiError,
+  axiosClient,
+  unwrapApiData,
+  unwrapPaginatedList,
+} from '@/shared/api/axiosClient'
+import type { PaginatedResponse } from '@/shared/types/common'
 
 export const axiosReportRepository: ReportRepository = {
- async getPublicReports(params?: ReportFilterParams): Promise<Report[]> {
-    const query: Record<string, string | number> = { limit: 100 }
+  async getPublicReports(
+    params?: ReportFilterParams,
+  ): Promise<PaginatedResponse<Report>> {
+    const page = params?.page ?? 1
+    const limit = params?.limit ?? 10
+    const query: Record<string, string | number> = { page, limit }
     if (params?.search?.trim()) query.search = params.search.trim()
     if (params?.category && params.category !== 'all') {
       query.category = params.category
@@ -18,11 +28,10 @@ export const axiosReportRepository: ReportRepository = {
     }
     if (params?.area && params.area !== 'all') query.area = params.area
 
-    const response = await axiosClient.get<Report[] | { data: Report[] }>(
-      '/reports',
-      { params: query },
-    )
-    return unwrapApiList(response.data)
+    const response = await axiosClient.get<
+      Report[] | PaginatedResponse<Report>
+    >('/reports', { params: query })
+    return unwrapPaginatedList(response.data, page, limit)
   },
 
   async getReportById(id: string): Promise<Report | null> {

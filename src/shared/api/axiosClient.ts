@@ -1,6 +1,10 @@
 import axios, { AxiosError, type AxiosInstance } from 'axios'
 import { useAuthStore } from '@/features/auth/application/authStore'
-import type { ApiErrorPayload } from '@/shared/types/common'
+import type {
+  ApiErrorPayload,
+  PaginatedResponse,
+  PaginationMeta,
+} from '@/shared/types/common'
 
 export class ApiError extends Error {
   status: number | undefined
@@ -80,4 +84,45 @@ axiosClient.interceptors.response.use(
 
 export function unwrapApiList<T>(payload: T[] | { data: T[] }): T[] {
   return Array.isArray(payload) ? payload : payload.data
+}
+
+export function unwrapPaginatedList<T>(
+  payload: T[] | PaginatedResponse<T> | { data: T[]; meta?: PaginationMeta },
+  page = 1,
+  limit = 10,
+): PaginatedResponse<T> {
+  if (Array.isArray(payload)) {
+    const totalItems = payload.length
+    const totalPages = Math.max(1, Math.ceil(totalItems / limit))
+    return {
+      data: payload,
+      meta: {
+        page,
+        limit,
+        totalItems,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+    }
+  }
+
+  const data = payload.data ?? []
+  if (payload.meta) {
+    return { data, meta: payload.meta }
+  }
+
+  const totalItems = data.length
+  const totalPages = Math.max(1, Math.ceil(totalItems / limit))
+  return {
+    data,
+    meta: {
+      page,
+      limit,
+      totalItems,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    },
+  }
 }

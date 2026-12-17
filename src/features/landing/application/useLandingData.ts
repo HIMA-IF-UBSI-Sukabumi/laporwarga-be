@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import type { LandingStatItem } from '@/features/landing/domain/landing.types'
-import type { PublicCategoryMeta } from '@/features/reports/infrastructure/dummyReportsData'
+import type { PublicCategoryMeta } from '@/features/reports/domain/report.types'
 import { axiosClient, unwrapApiData } from '@/shared/api/axiosClient'
-import { fetchCategories } from '@/shared/api/categories'
+import { useCategoriesQuery } from '@/shared/api/categories'
 
 interface ReportStatsResponse {
   total: number
@@ -21,12 +22,27 @@ function iconForSlug(slug: string): PublicCategoryMeta['iconType'] {
 
 function toStatItems(stats: ReportStatsResponse): LandingStatItem[] {
   return [
-    { id: 'stat-total', label: 'Total Laporan', value: String(stats.total),
-      accentClass: 'text-navy', note: 'Jumlah seluruh laporan warga yang tercatat.' },
-    { id: 'stat-diproses', label: 'Sedang Diproses', value: String(stats.processing),
-      accentClass: 'text-teal', note: 'Laporan yang sedang dalam penanganan.' },
-    { id: 'stat-selesai', label: 'Selesai', value: String(stats.resolved),
-      accentClass: 'text-success', note: 'Laporan yang sudah selesai ditindaklanjuti.' },
+    {
+      id: 'stat-total',
+      label: 'Total Laporan',
+      value: String(stats.total),
+      accentClass: 'text-navy',
+      note: 'Jumlah seluruh laporan warga yang tercatat.',
+    },
+    {
+      id: 'stat-diproses',
+      label: 'Sedang Diproses',
+      value: String(stats.processing),
+      accentClass: 'text-teal',
+      note: 'Laporan yang sedang dalam penanganan.',
+    },
+    {
+      id: 'stat-selesai',
+      label: 'Selesai',
+      value: String(stats.resolved),
+      accentClass: 'text-success',
+      note: 'Laporan yang sudah selesai ditindaklanjuti.',
+    },
   ]
 }
 
@@ -43,17 +59,20 @@ export function useLandingStats() {
 }
 
 export function useLandingCategories() {
-  return useQuery({
-    // Diawali 'categories' agar ikut ter-refresh saat admin mengubah kategori.
-    queryKey: ['categories', 'public'],
-    queryFn: async (): Promise<PublicCategoryMeta[]> => {
-      const categories = await fetchCategories()
-      return categories.map((category) => ({
-        id: category.slug, // CategoryCard memakai id sebagai slug di link
+  const query = useCategoriesQuery()
+  const data = useMemo<PublicCategoryMeta[] | undefined>(
+    () =>
+      query.data?.map((category) => ({
+        id: category.slug,
         name: category.name,
         description: category.description,
         iconType: iconForSlug(category.slug),
-      }))
-    },
-  })
+      })),
+    [query.data],
+  )
+
+  return {
+    ...query,
+    data,
+  }
 }

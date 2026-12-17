@@ -67,3 +67,19 @@ export const REPORT_STATUS: Record<ReportStatus, ReportStatusConfig> = {
       'Laporan tidak memenuhi syarat verifikasi disertai catatan alasan admin.',
   },
 }
+
+export const ALL_STATUS_FILTER_OPTIONS = [
+  { value: 'all', label: 'Semua Status' },
+  { value: 'menunggu_verifikasi', label: 'Menunggu Verifikasi' },
+  { value: 'diverifikasi', label: 'Diverifikasi' },
+  { value: 'sedang_diproses', label: 'Sedang Diproses' },
+  { value: 'selesai', label: 'Selesai' },
+  { value: 'ditolak', label: 'Ditolak' },
+] as const
+
+export const PUBLIC_STATUS_FILTER_OPTIONS = [
+  { value: 'all', label: 'Semua Status Publik' },
+  { value: 'diverifikasi', label: 'Diverifikasi' },
+  { value: 'sedang_diproses', label: 'Sedang Diproses' },
+  { value: 'selesai', label: 'Selesai' },
+] as const

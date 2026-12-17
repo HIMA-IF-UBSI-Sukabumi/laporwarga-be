@@ -1,58 +1,97 @@
 import { QueryClientProvider } from '@tanstack/react-query'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import {
-  BrowserRouter,
-  Link,
-  Navigate,
-  Route,
-  Routes,
-} from 'react-router-dom'
-import AdminDashboardLayout from '@/features/admin-dashboard/presentation/components/AdminDashboardLayout'
-import AdminDashboardPage from '@/features/admin-dashboard/presentation/pages/AdminDashboardPage'
-import LoginPage from '@/features/auth/presentation/pages/LoginPage'
-import RegisterPage from '@/features/auth/presentation/pages/RegisterPage'
+  GuestOnlyRoute,
+  ProtectedRoute,
+} from '@/features/auth/presentation/components/RouteGuards'
 import HomePage from '@/features/landing/presentation/pages/HomePage'
-import CreateReportPage from '@/features/reports/presentation/pages/CreateReportPage'
-import ExploreReportsPage from '@/features/reports/presentation/pages/ExploreReportsPage'
-import ReportDetailPage from '@/features/reports/presentation/pages/ReportDetailPage'
-import UserDashboardLayout from '@/features/user-dashboard/presentation/components/UserDashboardLayout'
-import UserDashboardPage from '@/features/user-dashboard/presentation/pages/UserDashboardPage'
 import { queryClient } from '@/shared/api/queryClient'
 import MainLayout from '@/shared/layout/MainLayout'
 
-interface RouteSectionNoticeProps {
-  eyebrow: string
-  title: string
-  description: string
-}
+const ExploreReportsPage = lazy(
+  () => import('@/features/reports/presentation/pages/ExploreReportsPage'),
+)
+const ReportDetailPage = lazy(
+  () => import('@/features/reports/presentation/pages/ReportDetailPage'),
+)
+const CreateReportPage = lazy(
+  () => import('@/features/reports/presentation/pages/CreateReportPage'),
+)
+const GuidePage = lazy(
+  () => import('@/features/guide/presentation/pages/GuidePage'),
+)
+const AboutPage = lazy(
+  () => import('@/features/about/presentation/pages/AboutPage'),
+)
+const LoginPage = lazy(
+  () => import('@/features/auth/presentation/pages/LoginPage'),
+)
+const RegisterPage = lazy(
+  () => import('@/features/auth/presentation/pages/RegisterPage'),
+)
 
-function RouteSectionNotice({
-  eyebrow,
-  title,
-  description,
-}: RouteSectionNoticeProps) {
+const UserDashboardLayout = lazy(
+  () =>
+    import('@/features/user-dashboard/presentation/components/UserDashboardLayout'),
+)
+const UserOverviewPage = lazy(
+  () =>
+    import('@/features/user-dashboard/presentation/pages/UserOverviewPage'),
+)
+const UserReportsPage = lazy(
+  () =>
+    import('@/features/user-dashboard/presentation/pages/UserReportsPage'),
+)
+const UserReportDetailPage = lazy(
+  () =>
+    import('@/features/user-dashboard/presentation/pages/UserReportDetailPage'),
+)
+const UserProfilePage = lazy(
+  () =>
+    import('@/features/user-dashboard/presentation/pages/UserProfilePage'),
+)
+
+const AdminDashboardLayout = lazy(
+  () =>
+    import('@/features/admin-dashboard/presentation/components/AdminDashboardLayout'),
+)
+const AdminOverviewPage = lazy(
+  () =>
+    import('@/features/admin-dashboard/presentation/pages/AdminOverviewPage'),
+)
+const AdminReportsPage = lazy(
+  () =>
+    import('@/features/admin-dashboard/presentation/pages/AdminReportsPage'),
+)
+const AdminReportDetailPage = lazy(
+  () =>
+    import('@/features/admin-dashboard/presentation/pages/AdminReportDetailPage'),
+)
+const AdminCategoriesPage = lazy(
+  () =>
+    import('@/features/admin-dashboard/presentation/pages/AdminCategoriesPage'),
+)
+const AdminUsersPage = lazy(
+  () =>
+    import('@/features/admin-dashboard/presentation/pages/AdminUsersPage'),
+)
+const AdminSettingsPage = lazy(
+  () =>
+    import('@/features/admin-dashboard/presentation/pages/AdminSettingsPage'),
+)
+
+function RouteLoadingFallback() {
   return (
-    <section className="lw-section flex-1 flex items-center">
-      <div className="lw-container max-w-2xl">
-        <div className="card p-6 sm:p-8 space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-eyebrow text-teal">{eyebrow}</p>
-            <span className="badge badge-verified">
-              <span className="badge-dot" aria-hidden="true" />
-              Rute Aktif
-            </span>
-          </div>
-
-          <h1 className="heading-1">{title}</h1>
-          <p className="text-body text-muted">{description}</p>
-
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <Link id="notice-back-home" to="/" className="btn btn-primary">
-              Kembali ke Beranda
-            </Link>
-          </div>
-        </div>
+    <div className="lw-section flex-1 flex items-center justify-center bg-canvas">
+      <div className="flex items-center gap-3 text-body-sm text-muted">
+        <span
+          aria-hidden="true"
+          className="w-5 h-5 rounded-full border-2 border-teal border-t-transparent animate-spin"
+        />
+        <span>Memuat halaman...</span>
       </div>
-    </section>
+    </div>
   )
 }
 
@@ -60,80 +99,59 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Routes>
-          <Route element={<MainLayout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/laporan" element={<ExploreReportsPage />} />
-            <Route path="/laporan/:id" element={<ReportDetailPage />} />
-            <Route path="/buat-laporan" element={<CreateReportPage />} />
-            <Route path="/masuk" element={<LoginPage />} />
-            <Route path="/daftar" element={<RegisterPage />} />
-            <Route path="/login" element={<Navigate to="/masuk" replace />} />
-            <Route
-              path="/register"
-              element={<Navigate to="/daftar" replace />}
-            />
-            <Route
-              path="/panduan"
-              element={
-                <RouteSectionNotice
-                  eyebrow="Publik • Informasi Warga"
-                  title="Panduan Penggunaan LaporWarga"
-                  description="Halaman panduan lengkap pelaporan serta ketentuan verifikasi bagi masyarakat siap dibangun pada tahap berikutnya."
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <Routes>
+            <Route element={<MainLayout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/laporan" element={<ExploreReportsPage />} />
+              <Route path="/laporan/:id" element={<ReportDetailPage />} />
+              <Route path="/buat-laporan" element={<CreateReportPage />} />
+              <Route path="/panduan" element={<GuidePage />} />
+              <Route path="/tentang" element={<AboutPage />} />
+
+              <Route element={<GuestOnlyRoute />}>
+                <Route path="/masuk" element={<LoginPage />} />
+                <Route path="/daftar" element={<RegisterPage />} />
+              </Route>
+              <Route path="/login" element={<Navigate to="/masuk" replace />} />
+              <Route
+                path="/register"
+                element={<Navigate to="/daftar" replace />}
+              />
+            </Route>
+
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<UserDashboardLayout />}>
+                <Route index element={<UserOverviewPage />} />
+                <Route path="laporan-saya" element={<UserReportsPage />} />
+                <Route
+                  path="laporan-saya/:id"
+                  element={<UserReportDetailPage />}
                 />
-              }
-            />
-            <Route
-              path="/tentang"
-              element={
-                <RouteSectionNotice
-                  eyebrow="Publik • Profil Layanan"
-                  title="Tentang Platform LaporWarga"
-                  description="Informasi mengenai tujuan layanan, transparansi tindak lanjut, dan peran pengelola lingkungan."
+                <Route path="profil" element={<UserProfilePage />} />
+              </Route>
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+              <Route path="/admin" element={<AdminDashboardLayout />}>
+                <Route index element={<AdminOverviewPage />} />
+                <Route path="laporan" element={<AdminReportsPage />} />
+                <Route path="laporan/:id" element={<AdminReportDetailPage />} />
+                <Route
+                  path="menunggu-verifikasi"
+                  element={<AdminReportsPage />}
                 />
-              }
-            />
-          </Route>
+                <Route path="sedang-diproses" element={<AdminReportsPage />} />
+                <Route path="selesai" element={<AdminReportsPage />} />
+                <Route path="kategori" element={<AdminCategoriesPage />} />
+                <Route path="pengguna" element={<AdminUsersPage />} />
+                <Route path="pengaturan" element={<AdminSettingsPage />} />
+              </Route>
+            </Route>
 
-          <Route path="/dashboard" element={<UserDashboardLayout />}>
-            <Route index element={<UserDashboardPage section="overview" />} />
-            <Route
-              path="laporan-saya"
-              element={<UserDashboardPage section="reports" />}
-            />
-            <Route
-              path="profil"
-              element={<UserDashboardPage section="profile" />}
-            />
-          </Route>
-
-          <Route path="/admin" element={<AdminDashboardLayout />}>
-            <Route index element={<AdminDashboardPage view="dashboard" />} />
-            <Route path="laporan" element={<AdminDashboardPage view="all" />} />
-            <Route
-              path="menunggu-verifikasi"
-              element={<AdminDashboardPage view="pending" />}
-            />
-            <Route
-              path="sedang-diproses"
-              element={<AdminDashboardPage view="processing" />}
-            />
-            <Route
-              path="selesai"
-              element={<AdminDashboardPage view="resolved" />}
-            />
-            <Route
-              path="kategori"
-              element={<AdminDashboardPage view="categories" />}
-            />
-            <Route
-              path="pengaturan"
-              element={<AdminDashboardPage view="settings" />}
-            />
-          </Route>
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </QueryClientProvider>
   )

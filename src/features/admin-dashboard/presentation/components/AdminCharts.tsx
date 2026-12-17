@@ -5,6 +5,7 @@ import type {
 } from '@/features/admin-dashboard/domain/adminDashboard.types'
 import type { ReportStatus } from '@/shared/types/common'
 import StatusBadge from '@/shared/ui/StatusBadge'
+import { formatDateTime } from '@/shared/utils/dateFormatter'
 
 interface StatusSeriesItem {
   key: ReportStatus
@@ -67,7 +68,7 @@ export function AdminStatusChartCard({
       <div>
         <h2 className="heading-3">Distribusi Status Laporan</h2>
         <p className="text-body-sm text-muted mt-0.5">
-          Proporsi tahapan penanganan dari seluruh data simulasi.
+          Proporsi tahapan penanganan dari seluruh laporan yang tercatat.
         </p>
       </div>
 
@@ -108,7 +109,7 @@ export function AdminStatusChartCard({
               {total}
             </span>
             <span className="text-[11px] font-semibold text-muted mt-1">
-              Total Dummy
+              Total Laporan
             </span>
           </div>
         </div>
@@ -151,7 +152,12 @@ export function AdminCategoryChartCard({
   const total = reports.length
 
   const categoryRows = categories.map((cat) => {
-    const count = reports.filter((r) => r.categorySlug === cat.id).length
+    const count = reports.filter(
+      (r) =>
+        (cat.slug && r.categorySlug === cat.slug) ||
+        r.categorySlug === cat.id ||
+        r.category === cat.name,
+    ).length
     const percent = total > 0 ? Math.round((count / total) * 100) : 0
     return {
       id: cat.id,
@@ -206,15 +212,11 @@ export function AdminRecentActivityCard({
 }) {
   return (
     <article className="card p-5 sm:p-6 space-y-4">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div>
-          <h2 className="heading-3">Aktivitas Moderasi Terbaru</h2>
-          <p className="text-body-sm text-muted mt-0.5">
-            Catatan riwayat verifikasi dan perubahan status pada sesi simulasi
-            ini.
-          </p>
-        </div>
-        <span className="badge badge-neutral">Data Dummy</span>
+      <div>
+        <h2 className="heading-3">Aktivitas Moderasi Terbaru</h2>
+        <p className="text-body-sm text-muted mt-0.5">
+          Catatan riwayat verifikasi dan perubahan status laporan terbaru.
+        </p>
       </div>
 
       {activities.length === 0 ? (
@@ -252,7 +254,7 @@ export function AdminRecentActivityCard({
               <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
                 <StatusBadge status={act.badgeStatus} />
                 <time className="text-xs text-muted whitespace-nowrap">
-                  {act.timestamp}
+                  {formatDateTime(act.timestamp)}
                 </time>
               </div>
             </li>

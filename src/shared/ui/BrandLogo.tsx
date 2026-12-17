@@ -15,7 +15,7 @@ function BrandLogo({ id = 'brand-logo', theme = 'light' }: BrandLogoProps) {
     <Link
       id={id}
       to="/"
-      aria-label="LaporWarga — Kembali ke Beranda"
+      aria-label="LaporWarga, Kembali ke Beranda"
       className="inline-flex items-center gap-2.5 group focus-visible:rounded-md"
     >
       <span
