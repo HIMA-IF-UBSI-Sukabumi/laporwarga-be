@@ -571,7 +571,19 @@ export class DrizzleReportAdapter implements ReportPort {
       if (searchCond) conditions.push(searchCond);
     }
     if (filter.category) {
-      conditions.push(eq(categories.slug, filter.category));
+      const isUuid =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          filter.category,
+        );
+      if (isUuid) {
+        conditions.push(eq(categories.id, filter.category));
+      } else {
+        const categoryCond = or(
+          ilike(categories.slug, filter.category),
+          ilike(categories.name, filter.category),
+        );
+        if (categoryCond) conditions.push(categoryCond);
+      }
     }
     if (filter.status) {
       conditions.push(eq(reports.status, filter.status));
