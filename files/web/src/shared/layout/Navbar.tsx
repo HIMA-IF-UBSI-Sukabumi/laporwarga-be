@@ -94,7 +94,7 @@ function Navbar() {
   }, [isMobileMenuOpen])
 
   return (
-    <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-line shadow-xs">
+    <header className="sticky top-0 z-40 bg-surface border-b border-line">
       <div className="lw-container h-16 sm:h-[4.25rem] flex items-center justify-between gap-4">
         <BrandLogo id="navbar-brand-link" theme="light" />
 

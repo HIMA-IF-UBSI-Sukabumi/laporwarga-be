@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import type { PublicCategoryMeta } from '@/features/reports/infrastructure/dummyReportsData'
+import type { PublicCategoryMeta } from '@/features/reports/domain/report.types'
 
 function CategoryIcon({ type }: { type: PublicCategoryMeta['iconType'] }) {
   switch (type) {
@@ -57,32 +57,20 @@ function CategoryCard({ category }: CategoryCardProps) {
     <Link
       id={`category-card-${category.id}`}
       to={`/laporan?kategori=${category.id}`}
-      className="card card-interactive p-5 sm:p-6 flex flex-col justify-between gap-4 group no-underline"
+      className="bg-surface border border-line rounded-xl p-5 flex items-start gap-4 transition-colors hover:border-teal/60 hover:bg-teal-50/25 group no-underline"
     >
-      <div className="space-y-3">
-        <span className="w-11 h-11 rounded-md bg-teal-50 text-teal flex items-center justify-center transition-colors group-hover:bg-teal group-hover:text-white">
-          <CategoryIcon type={category.iconType} />
-        </span>
-
-        <div>
-          <h3 className="heading-3 group-hover:text-teal transition-colors">
-            {category.name}
-          </h3>
-          <p className="text-body-sm text-muted mt-1.5">
-            {category.description}
-          </p>
-        </div>
-      </div>
-
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy group-hover:text-teal transition-colors">
-        <span>Telusuri kategori</span>
-        <span
-          aria-hidden="true"
-          className="transition-transform group-hover:translate-x-0.5"
-        >
-          &rarr;
-        </span>
+      <span className="w-10 h-10 rounded-lg bg-teal-50 text-teal flex items-center justify-center shrink-0 transition-colors group-hover:bg-teal group-hover:text-white">
+        <CategoryIcon type={category.iconType} />
       </span>
+
+      <div className="min-w-0">
+        <h3 className="heading-4 group-hover:text-teal transition-colors">
+          {category.name}
+        </h3>
+        <p className="text-body-sm text-muted mt-1 line-clamp-2">
+          {category.description}
+        </p>
+      </div>
     </Link>
   )
 }

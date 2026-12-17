@@ -6,6 +6,7 @@ import type {
 import { REPORT_STATUS } from '@/shared/config/designTokens'
 import type { ReportStatus } from '@/shared/types/common'
 import StatusBadge from '@/shared/ui/StatusBadge'
+import { formatDateTime } from '@/shared/utils/dateFormatter'
 
 interface PendingAction {
   targetStatus: ReportStatus
@@ -97,7 +98,6 @@ function AdminModerationModal({
               #{report.reportNumber}
             </span>
             <StatusBadge status={report.status} />
-            <span className="badge badge-pending">Simulasi Moderasi UI</span>
           </div>
 
           <button
@@ -151,7 +151,8 @@ function AdminModerationModal({
                 {report.reporterName}
               </dd>
               <dd className="text-xs text-muted mt-0.5">
-                {report.reporterEmail} &middot; {report.reportedAt}
+                {report.reporterEmail} &middot;{' '}
+                {formatDateTime(report.reportedAt)}
               </dd>
             </div>
           </dl>

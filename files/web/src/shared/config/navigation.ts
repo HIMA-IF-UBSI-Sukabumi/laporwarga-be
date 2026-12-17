@@ -54,7 +54,7 @@ export const SERVICE_INFORMATION: InfoItem[] = [
   },
   {
     label: 'Jam Verifikasi Pengelola',
-    value: 'Senin – Jumat, 08.00 – 16.00 WIB',
+    value: 'Senin s.d. Jumat, 08.00 - 16.00 WIB',
   },
   {
     label: 'Kebijakan Publikasi',
@@ -81,6 +81,6 @@ export const CONTACT_MANAGER_INFO: InfoItem[] = [
   },
   {
     label: 'Layanan Tatap Muka',
-    value: 'Hari Kerja, 08.00 – 15.00 WIB',
+    value: 'Hari Kerja, 08.00 - 15.00 WIB',
   },
 ]

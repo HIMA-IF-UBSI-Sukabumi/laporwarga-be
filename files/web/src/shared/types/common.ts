@@ -6,10 +6,22 @@ export type ReportStatus =
   | 'ditolak'
 
 export interface PaginationMeta {
-  currentPage: number
-  totalPages: number
+  page: number
+  limit: number
   totalItems: number
-  itemsPerPage: number
+  totalPages: number
+  hasNextPage: boolean
+  hasPreviousPage: boolean
+}
+
+export interface PaginationParams {
+  page?: number
+  limit?: number
+}
+
+export interface PaginatedResponse<T> {
+  data: T[]
+  meta: PaginationMeta
 }
 
 export interface ApiErrorPayload {

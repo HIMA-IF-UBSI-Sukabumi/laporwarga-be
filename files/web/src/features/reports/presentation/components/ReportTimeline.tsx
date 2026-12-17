@@ -1,5 +1,6 @@
 import type { ReportTimelineMap } from '@/features/reports/domain/report.types'
 import type { ReportStatus } from '@/shared/types/common'
+import { formatDateTime } from '@/shared/utils/dateFormatter'
 
 type TimelineStageKey =
   | 'menunggu_verifikasi'
@@ -186,7 +187,7 @@ function ReportTimeline({ status, timeline = {} }: ReportTimelineProps) {
                 </div>
 
                 <time className="text-xs text-muted tabular-nums">
-                  {entry?.time || '—'}
+                  {entry?.time ? formatDateTime(entry.time) : '-'}
                 </time>
               </div>
 

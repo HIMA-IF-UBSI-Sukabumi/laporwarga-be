@@ -1,4 +1,15 @@
-import type { ReportStatus } from '@/shared/types/common'
+import type { Report } from '@/features/reports/domain/report.types'
+import type { PaginationParams, ReportStatus } from '@/shared/types/common'
+
+export interface AdminReportDetail extends Report {
+  ownerId: string
+  reporterName: string
+  reporterEmail: string
+  coordinates: {
+    latitude: number | null
+    longitude: number | null
+  }
+}
 
 export type AdminView =
   | 'dashboard'
@@ -14,7 +25,6 @@ export interface AdminProfile {
   initials: string
   roleLabel: string
   unit: string
-  isDummy: boolean
 }
 
 export interface AdminCategory {
@@ -75,6 +85,12 @@ export interface ApplyModerationInput {
   nextStatus: ReportStatus
   adminNote: string
   rejectionReason: string
+}
+
+export interface AdminReportFilterParams extends PaginationParams {
+  search?: string
+  category?: string
+  status?: string
 }
 
 export interface AdminOutletContext {

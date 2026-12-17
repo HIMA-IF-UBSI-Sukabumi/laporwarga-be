@@ -101,10 +101,6 @@ function RegisterPage() {
           </div>
 
           <div className="space-y-2">
-            <span className="badge badge-resolved">
-              <span className="badge-dot" aria-hidden="true" />
-              Akun Aktif
-            </span>
             <h2 className="heading-2 pt-1">Pendaftaran Akun Warga Berhasil!</h2>
             <p className="text-body-sm text-muted max-w-md mx-auto">
               Akun Anda telah terdaftar dan sesi masuk aktif. Anda dapat langsung

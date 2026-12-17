@@ -1,39 +1,22 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAdminReportsQuery } from '@/features/admin-dashboard/application/useAdminDashboard'
 import type {
   AdminCategory,
   AdminReportItem,
 } from '@/features/admin-dashboard/domain/adminDashboard.types'
-import { ADMIN_STATUS_FILTER_OPTIONS } from '@/features/admin-dashboard/infrastructure/dummyAdminData'
+import { ALL_STATUS_FILTER_OPTIONS } from '@/shared/config/designTokens'
 import type { ReportStatus } from '@/shared/types/common'
 import EmptyState from '@/shared/ui/EmptyState'
 import ErrorState from '@/shared/ui/ErrorState'
 import Pagination from '@/shared/ui/Pagination'
 import StatusBadge from '@/shared/ui/StatusBadge'
+import { formatDate } from '@/shared/utils/dateFormatter'
 
 const ROWS_PER_PAGE = 5
 
-function TableSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="card p-5 space-y-3 animate-pulse"
-    >
-      <div className="text-xs font-medium text-muted">
-        Memuat tabel manajemen laporan...
-      </div>
-      {[1, 2, 3, 4, 5].map((row) => (
-        <div
-          key={row}
-          className="h-12 rounded-md bg-surface-subtle border border-line"
-        />
-      ))}
-    </div>
-  )
-}
-
 export interface AdminReportsTableProps {
-  reports: AdminReportItem[]
+  reports?: AdminReportItem[]
   categories: AdminCategory[]
   lockedStatus?: ReportStatus | null
   onInspectReport: (report: AdminReportItem) => void
@@ -41,7 +24,6 @@ export interface AdminReportsTableProps {
 }
 
 function AdminReportsTable({
-  reports,
   categories,
   lockedStatus = null,
   onInspectReport,
@@ -51,43 +33,21 @@ function AdminReportsTable({
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
-  const [tableState, setTableState] = useState<'ready' | 'loading' | 'error'>(
-    'ready',
-  )
 
   const effectiveStatusFilter = lockedStatus ?? statusFilter
 
-  const filteredReports = useMemo(() => {
-    const keyword = searchQuery.trim().toLowerCase()
+  const reportsQuery = useAdminReportsQuery({
+    page: currentPage,
+    limit: ROWS_PER_PAGE,
+    search: searchQuery,
+    category: categoryFilter,
+    status: effectiveStatusFilter,
+  })
 
-    return reports.filter((report) => {
-      const matchesKeyword =
-        keyword === '' ||
-        report.reportNumber.toLowerCase().includes(keyword) ||
-        report.title.toLowerCase().includes(keyword) ||
-        report.reporterName.toLowerCase().includes(keyword)
-
-      const matchesCategory =
-        categoryFilter === 'all' || report.categorySlug === categoryFilter
-
-      const matchesStatus =
-        effectiveStatusFilter === 'all' ||
-        report.status === effectiveStatusFilter
-
-      return matchesKeyword && matchesCategory && matchesStatus
-    })
-  }, [reports, searchQuery, categoryFilter, effectiveStatusFilter])
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredReports.length / ROWS_PER_PAGE),
-  )
-  const safePage = Math.min(currentPage, totalPages)
-
-  const paginatedRows = useMemo(() => {
-    const start = (safePage - 1) * ROWS_PER_PAGE
-    return filteredReports.slice(start, start + ROWS_PER_PAGE)
-  }, [filteredReports, safePage])
+  const paginatedRows = reportsQuery.data?.reports ?? []
+  const meta = reportsQuery.data?.meta
+  const totalPages = meta?.totalPages ?? 1
+  const safePage = meta?.page ?? currentPage
 
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
@@ -184,7 +144,7 @@ function AdminReportsTable({
                 }}
                 className="select-field"
               >
-                {ADMIN_STATUS_FILTER_OPTIONS.map((opt) => (
+                {ALL_STATUS_FILTER_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>
@@ -194,15 +154,17 @@ function AdminReportsTable({
           )}
         </div>
 
-        <div className="pt-3 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-3 text-muted">
             <span>
               Menampilkan{' '}
-              <strong className="text-ink">
-                {tableState === 'ready' ? filteredReports.length : 0}
-              </strong>{' '}
-              dari <strong className="text-ink">{reports.length}</strong>{' '}
-              laporan dummy
+              <strong className="text-ink">{paginatedRows.length}</strong>{' '}
+              {meta ? (
+                <>
+                  dari <strong className="text-ink">{meta.totalItems}</strong>{' '}
+                </>
+              ) : null}
+              laporan
             </span>
             {hasActiveFilters && (
               <button
@@ -215,66 +177,41 @@ function AdminReportsTable({
               </button>
             )}
           </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-muted font-medium">Uji Status Tabel:</span>
-            <button
-              id="admin-sim-ready"
-              type="button"
-              onClick={() => setTableState('ready')}
-              className={`btn btn-sm min-h-7 px-2.5 text-xs ${
-                tableState === 'ready' ? 'btn-navy' : 'btn-outline'
-              }`}
-            >
-              Normal
-            </button>
-            <button
-              id="admin-sim-loading"
-              type="button"
-              onClick={() => setTableState('loading')}
-              className={`btn btn-sm min-h-7 px-2.5 text-xs ${
-                tableState === 'loading' ? 'btn-navy' : 'btn-outline'
-              }`}
-            >
-              Loading
-            </button>
-            <button
-              id="admin-sim-error"
-              type="button"
-              onClick={() => setTableState('error')}
-              className={`btn btn-sm min-h-7 px-2.5 text-xs ${
-                tableState === 'error' ? 'btn-danger' : 'btn-outline'
-              }`}
-            >
-              Error
-            </button>
-          </div>
         </div>
       </div>
 
-      {tableState === 'loading' && <TableSkeleton />}
-
-      {tableState === 'error' && (
+      {reportsQuery.isLoading ? (
+        <div
+          role="status"
+          className="card p-5 space-y-3 animate-pulse"
+        >
+          <div className="text-xs font-medium text-muted">
+            Memuat tabel manajemen laporan...
+          </div>
+          {[1, 2, 3, 4, 5].map((row) => (
+            <div
+              key={row}
+              className="h-12 rounded-md bg-surface-subtle border border-line"
+            />
+          ))}
+        </div>
+      ) : reportsQuery.isError ? (
         <ErrorState
-          title="Gagal Memuat Data Manajemen Laporan"
-          message="Ini adalah simulasi Error State pada tabel admin. Klik tombol di bawah untuk memulihkan tampilan tabel."
-          onRetry={() => setTableState('ready')}
+          title="Gagal Memuat Daftar Laporan"
+          message="Terjadi kendala saat mengambil data laporan dari server."
+          onRetry={() => void reportsQuery.refetch()}
         />
-      )}
-
-      {tableState === 'ready' && filteredReports.length === 0 && (
+      ) : paginatedRows.length === 0 ? (
         <EmptyState
           title="Tidak Ada Laporan yang Ditemukan"
-          description="Tidak ada data laporan dummy yang cocok dengan pencarian atau filter saat ini."
+          description="Tidak ada data laporan yang cocok dengan pencarian atau filter saat ini."
           onReset={hasActiveFilters ? handleReset : undefined}
         />
-      )}
-
-      {tableState === 'ready' && filteredReports.length > 0 && (
+      ) : (
         <>
           <div className="hidden md:block card overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full min-w-[820px] text-left border-collapse">
                 <thead>
                   <tr className="bg-surface-subtle border-b border-line text-[11px] font-bold uppercase tracking-wider text-muted">
                     <th className="py-3.5 px-4">No. Laporan</th>
@@ -314,7 +251,7 @@ function AdminReportsTable({
                         {report.reporterName}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap text-muted text-xs">
-                        {report.date}
+                        {formatDate(report.date)}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <StatusBadge status={report.status} />
@@ -331,13 +268,20 @@ function AdminReportsTable({
                               Verifikasi
                             </button>
                           )}
+                          <Link
+                            id={`admin-detail-link-${report.id}`}
+                            to={`/admin/laporan/${report.id}`}
+                            className="btn btn-outline btn-sm min-h-8 px-3 text-xs"
+                          >
+                            Detail
+                          </Link>
                           <button
                             id={`admin-inspect-btn-${report.id}`}
                             type="button"
                             onClick={() => onInspectReport(report)}
-                            className="btn btn-outline btn-sm min-h-8 px-3 text-xs"
+                            className="btn btn-navy btn-sm min-h-8 px-3 text-xs"
                           >
-                            Detail &amp; Moderasi
+                            Moderasi
                           </button>
                         </div>
                       </td>
@@ -361,7 +305,8 @@ function AdminReportsTable({
                 <div>
                   <h3 className="heading-4 line-clamp-2">{report.title}</h3>
                   <p className="text-xs text-muted mt-1">
-                    Pelapor: {report.reporterName} &middot; {report.date}
+                    Pelapor: {report.reporterName} &middot;{' '}
+                    {formatDate(report.date)}
                   </p>
                 </div>
 
@@ -379,11 +324,18 @@ function AdminReportsTable({
                         Verifikasi
                       </button>
                     )}
+                    <Link
+                      id={`mobile-detail-link-${report.id}`}
+                      to={`/admin/laporan/${report.id}`}
+                      className="btn btn-outline btn-sm min-h-9 px-3 text-xs"
+                    >
+                      Detail
+                    </Link>
                     <button
                       id={`mobile-inspect-btn-${report.id}`}
                       type="button"
                       onClick={() => onInspectReport(report)}
-                      className="btn btn-outline btn-sm min-h-9 px-3 text-xs"
+                      className="btn btn-navy btn-sm min-h-9 px-3 text-xs"
                     >
                       Moderasi
                     </button>

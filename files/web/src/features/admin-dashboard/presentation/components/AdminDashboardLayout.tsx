@@ -7,7 +7,6 @@ import {
   useNavigate,
 } from 'react-router-dom'
 import { useAdminDashboardState } from '@/features/admin-dashboard/application/useAdminDashboard'
-import { DUMMY_ADMIN_PROFILE } from '@/features/admin-dashboard/infrastructure/dummyAdminData'
 import AdminModerationModal from '@/features/admin-dashboard/presentation/components/AdminModerationModal'
 import { useAuthStore } from '@/features/auth/application/authStore'
 import { useLogoutMutation } from '@/features/auth/application/useLogout'
@@ -20,6 +19,7 @@ type AdminNavIconName =
   | 'processing'
   | 'resolved'
   | 'categories'
+  | 'users'
   | 'settings'
 
 function AdminNavIcon({ name }: { name: AdminNavIconName }) {
@@ -68,6 +68,14 @@ function AdminNavIcon({ name }: { name: AdminNavIconName }) {
           <circle cx="7" cy="7" r="1.5" />
         </svg>
       )
+    case 'users':
+      return (
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      )
     case 'settings':
       return (
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -101,13 +109,12 @@ function AdminDashboardLayout() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const isAdminSession = isAuthenticated && authUser?.role === 'admin'
   const logoutMutation = useLogoutMutation()
-  const admin = authUser
-    ? {
-        ...DUMMY_ADMIN_PROFILE,
-        name: authUser.fullName,
-        initials: getAdminInitials(authUser.fullName),
-      }
-    : DUMMY_ADMIN_PROFILE
+  const admin = {
+    name: authUser?.fullName ?? 'Admin Pengelola',
+    initials: getAdminInitials(authUser?.fullName ?? 'Admin'),
+    roleLabel: 'Pengelola Lingkungan',
+    unit: 'Sekretariat LaporWarga',
+  }
 
   const {
     counts,
@@ -195,6 +202,12 @@ function AdminDashboardLayout() {
         icon: 'categories',
       },
       {
+        id: 'pengguna',
+        label: 'Pengguna',
+        to: '/admin/pengguna',
+        icon: 'users',
+      },
+      {
         id: 'pengaturan',
         label: 'Pengaturan',
         to: '/admin/pengaturan',
@@ -239,7 +252,7 @@ function AdminDashboardLayout() {
               className={({ isActive }) =>
                 `flex items-center justify-between gap-2 min-h-11 px-3.5 py-2.5 rounded-md text-sm transition-colors no-underline ${
                   isActive
-                    ? 'bg-teal text-white font-semibold shadow-xs'
+                    ? 'bg-teal text-white font-semibold'
                     : 'text-white/80 font-medium hover:bg-white/10 hover:text-white'
                 }`
               }
@@ -250,7 +263,7 @@ function AdminDashboardLayout() {
               </span>
 
               {typeof item.badgeCount === 'number' && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-navy-950/45 text-white tabular-nums">
+                <span className="text-xs font-semibold text-white/75 tabular-nums">
                   {item.badgeCount}
                 </span>
               )}
@@ -293,7 +306,7 @@ function AdminDashboardLayout() {
         </div>
       </aside>
 
-      <div className="lg:hidden sticky top-0 z-30 bg-navy text-white border-b border-navy-900 shadow-xs">
+      <div className="lg:hidden sticky top-0 z-30 bg-navy text-white border-b border-navy-900">
         <div className="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <BrandLogo id="admin-mobile-brand" theme="dark" />
 
@@ -404,28 +417,22 @@ function AdminDashboardLayout() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="hidden lg:flex h-16 px-8 bg-surface border-b border-line items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="badge badge-pending">
-              <span className="badge-dot" aria-hidden="true" />
-              UI Sementara Admin — Belum Terhubung Backend &amp; RLS
-            </span>
-            <span className="text-xs text-muted">
-              Seluruh perubahan status hanya berlaku pada sesi memori pratinjau
-            </span>
-          </div>
+          <p className="text-xs font-medium text-muted">
+            Panel Pengelola LaporWarga
+          </p>
 
           <Link
             id="admin-topbar-citizen-dashboard"
             to="/dashboard"
             className="text-xs font-semibold text-navy hover:text-teal transition-colors"
           >
-            Lihat Dashboard Warga &rarr;
+            Lihat Dashboard Warga
           </Link>
         </header>
 
         <main
           id="admin-main-content"
-          className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6"
+          className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6"
         >
           {!isAdminSession && (
             <div

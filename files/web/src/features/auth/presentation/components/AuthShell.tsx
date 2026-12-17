@@ -74,13 +74,7 @@ function AuthShell({ eyebrow, title, subtitle, children }: AuthShellProps) {
 
           <div className="lg:col-span-7 card p-6 sm:p-8 lg:p-9 flex flex-col justify-center order-1 lg:order-2">
             <div className="space-y-2 pb-6 border-b border-line">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <p className="text-eyebrow text-teal">{eyebrow}</p>
-                <span className="badge badge-pending">
-                  <span className="badge-dot" aria-hidden="true" />
-                  UI Sementara (Belum Terhubung Supabase)
-                </span>
-              </div>
+              <p className="text-eyebrow text-teal">{eyebrow}</p>
 
               <h1 className="heading-1">{title}</h1>
               {subtitle && (

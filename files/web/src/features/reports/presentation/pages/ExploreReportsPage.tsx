@@ -1,27 +1,15 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useExploreReports } from '@/features/reports/application/useExploreReports'
-import {
-  DUMMY_LOCATIONS,
-  DUMMY_PUBLIC_REPORTS,
-  PUBLIC_STATUS_FILTERS,
-  REPORT_CATEGORIES,
-} from '@/features/reports/infrastructure/dummyReportsData'
 import ReportCard from '@/features/reports/presentation/components/ReportCard'
 import ReportGridSkeleton from '@/features/reports/presentation/components/ReportGridSkeleton'
+import { useCategoriesQuery } from '@/shared/api/categories'
+import { PUBLIC_STATUS_FILTER_OPTIONS } from '@/shared/config/designTokens'
 import EmptyState from '@/shared/ui/EmptyState'
 import ErrorState from '@/shared/ui/ErrorState'
 import Pagination from '@/shared/ui/Pagination'
 
 const ITEMS_PER_PAGE = 6
-
-type SimulatedUiOverride = 'auto' | 'loading' | 'error'
-
-function getValidInitialCategory(paramValue: string | null): string {
-  if (!paramValue) return 'all'
-  const exists = REPORT_CATEGORIES.some((cat) => cat.id === paramValue)
-  return exists ? paramValue : 'all'
-}
 
 function ExploreReportsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -31,30 +19,36 @@ function ExploreReportsPage() {
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [selectedLocation, setSelectedLocation] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
-  const [uiOverride, setUiOverride] = useState<SimulatedUiOverride>('auto')
 
-  const selectedCategory = getValidInitialCategory(searchParams.get('kategori'))
+  const categoriesQuery = useCategoriesQuery()
+  const categoryOptions = useMemo(
+    () =>
+      (categoriesQuery.data ?? []).map((cat) => ({
+        id: cat.slug,
+        name: cat.name,
+      })),
+    [categoriesQuery.data],
+  )
 
-  const {
-    data: filteredReports = [],
-    isLoading,
-    isError,
-    refetch,
-  } = useExploreReports({
+  const paramCategory = searchParams.get('kategori')
+  const selectedCategory = useMemo(() => {
+    if (!paramCategory) return 'all'
+    return categoryOptions.some((cat) => cat.id === paramCategory)
+      ? paramCategory
+      : 'all'
+  }, [paramCategory, categoryOptions])
+
+  const { data, isLoading, isError, refetch } = useExploreReports({
     search: searchQuery,
     category: selectedCategory,
     status: selectedStatus,
     area: selectedLocation,
+    page: currentPage,
+    limit: ITEMS_PER_PAGE,
   })
 
-  const effectiveUiState =
-    uiOverride !== 'auto'
-      ? uiOverride
-      : isLoading
-        ? 'loading'
-        : isError
-          ? 'error'
-          : 'ready'
+  const reports = useMemo(() => data?.data ?? [], [data?.data])
+  const meta = data?.meta
 
   const syncCategoryQueryParam = (categoryValue: string) => {
     const nextParams = new URLSearchParams(searchParams)
@@ -101,9 +95,16 @@ function ExploreReportsPage() {
   }
 
   const handleRetryLoad = () => {
-    setUiOverride('auto')
     void refetch()
   }
+
+  const areaOptions = useMemo(() => {
+    const areas = new Set<string>()
+    for (const report of reports) {
+      if (report.area) areas.add(report.area)
+    }
+    return Array.from(areas).sort()
+  }, [reports])
 
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
@@ -111,16 +112,8 @@ function ExploreReportsPage() {
     selectedStatus !== 'all' ||
     selectedLocation !== 'all'
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredReports.length / ITEMS_PER_PAGE),
-  )
-  const safeCurrentPage = Math.min(currentPage, totalPages)
-
-  const paginatedReports = useMemo(() => {
-    const startIndex = (safeCurrentPage - 1) * ITEMS_PER_PAGE
-    return filteredReports.slice(startIndex, startIndex + ITEMS_PER_PAGE)
-  }, [filteredReports, safeCurrentPage])
+  const totalPages = meta?.totalPages ?? 1
+  const safeCurrentPage = meta?.page ?? currentPage
 
   const handlePageChange = (nextPage: number) => {
     setCurrentPage(nextPage)
@@ -137,19 +130,13 @@ function ExploreReportsPage() {
       <section className="bg-surface border-b border-line py-8 sm:py-10">
         <div className="lw-container flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <p className="text-eyebrow text-teal">Daftar Laporan Publik</p>
-              <span className="badge badge-pending">
-                <span className="badge-dot" aria-hidden="true" />
-                Data Dummy (Simulasi UI — Bukan Laporan Nyata)
-              </span>
-            </div>
+            <p className="text-eyebrow text-teal">Daftar Laporan Publik</p>
 
             <h1 className="heading-1">Jelajahi Laporan Masyarakat</h1>
             <p className="text-body text-muted">
-              Telusuri contoh laporan permasalahan infrastruktur dan fasilitas
-              umum berdasarkan kata kunci judul, kategori, status penanganan,
-              maupun wilayah lokasi.
+              Telusuri laporan permasalahan infrastruktur dan fasilitas umum
+              berdasarkan kata kunci judul, kategori, status penanganan, maupun
+              wilayah lokasi.
             </p>
           </div>
 
@@ -240,7 +227,7 @@ function ExploreReportsPage() {
                   className="select-field"
                 >
                   <option value="all">Semua Kategori</option>
-                  {REPORT_CATEGORIES.map((category) => (
+                  {categoryOptions.map((category) => (
                     <option key={category.id} value={category.id}>
                       {category.name}
                     </option>
@@ -258,7 +245,7 @@ function ExploreReportsPage() {
                   onChange={handleStatusChange}
                   className="select-field"
                 >
-                  {PUBLIC_STATUS_FILTERS.map((statusOption) => (
+                  {PUBLIC_STATUS_FILTER_OPTIONS.map((statusOption) => (
                     <option key={statusOption.value} value={statusOption.value}>
                       {statusOption.label}
                     </option>
@@ -277,7 +264,7 @@ function ExploreReportsPage() {
                   className="select-field"
                 >
                   <option value="all">Semua Lokasi</option>
-                  {DUMMY_LOCATIONS.map((locationName) => (
+                  {areaOptions.map((locationName) => (
                     <option key={locationName} value={locationName}>
                       {locationName}
                     </option>
@@ -286,18 +273,20 @@ function ExploreReportsPage() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-line flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="pt-3 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3 text-body-sm">
                 <p className="text-muted">
                   Menampilkan{' '}
                   <strong className="text-ink">
-                    {effectiveUiState === 'ready' ? filteredReports.length : 0}
+                    {!isLoading && !isError ? reports.length : 0}
                   </strong>{' '}
-                  dari{' '}
-                  <strong className="text-ink">
-                    {DUMMY_PUBLIC_REPORTS.length}
-                  </strong>{' '}
-                  contoh laporan dummy
+                  {meta ? (
+                    <>
+                      dari{' '}
+                      <strong className="text-ink">{meta.totalItems}</strong>{' '}
+                    </>
+                  ) : null}
+                  laporan
                 </p>
 
                 {hasActiveFilters && (
@@ -311,72 +300,31 @@ function ExploreReportsPage() {
                   </button>
                 )}
               </div>
-
-              <div
-                aria-label="Penguji Status Tampilan UI"
-                className="flex flex-wrap items-center gap-1.5"
-              >
-                <span className="text-xs font-medium text-muted mr-1">
-                  Uji Status UI:
-                </span>
-                <button
-                  id="sim-state-ready"
-                  type="button"
-                  onClick={() => setUiOverride('auto')}
-                  className={`btn btn-sm min-h-8 px-2.5 text-xs ${
-                    effectiveUiState === 'ready' ? 'btn-navy' : 'btn-outline'
-                  }`}
-                >
-                  Normal
-                </button>
-                <button
-                  id="sim-state-loading"
-                  type="button"
-                  onClick={() => setUiOverride('loading')}
-                  className={`btn btn-sm min-h-8 px-2.5 text-xs ${
-                    effectiveUiState === 'loading' ? 'btn-navy' : 'btn-outline'
-                  }`}
-                >
-                  Loading
-                </button>
-                <button
-                  id="sim-state-error"
-                  type="button"
-                  onClick={() => setUiOverride('error')}
-                  className={`btn btn-sm min-h-8 px-2.5 text-xs ${
-                    effectiveUiState === 'error' ? 'btn-danger' : 'btn-outline'
-                  }`}
-                >
-                  Error
-                </button>
-              </div>
             </div>
           </div>
 
-          {effectiveUiState === 'loading' && (
-            <ReportGridSkeleton count={ITEMS_PER_PAGE} />
-          )}
+          {isLoading && <ReportGridSkeleton count={ITEMS_PER_PAGE} />}
 
-          {effectiveUiState === 'error' && (
+          {!isLoading && isError && (
             <ErrorState
               title="Gagal Memuat Daftar Laporan"
-              message="Ini adalah simulasi tampilan Error State ketika terjadi gangguan jaringan atau layanan. Klik tombol di bawah untuk memuat kembali daftar contoh laporan."
+              message="Terjadi kendala saat mengambil daftar laporan dari server. Klik tombol di bawah untuk mencoba kembali."
               onRetry={handleRetryLoad}
             />
           )}
 
-          {effectiveUiState === 'ready' && filteredReports.length === 0 && (
+          {!isLoading && !isError && reports.length === 0 && (
             <EmptyState
               title="Tidak Ada Laporan yang Sesuai"
-              description="Pencarian judul atau kombinasi filter yang Anda pilih tidak cocok dengan contoh laporan mana pun. Silakan atur ulang filter untuk melihat seluruh daftar contoh."
+              description="Pencarian judul atau kombinasi filter yang Anda pilih tidak cocok dengan laporan mana pun. Silakan atur ulang filter untuk melihat seluruh daftar laporan."
               onReset={handleResetFilters}
             />
           )}
 
-          {effectiveUiState === 'ready' && filteredReports.length > 0 && (
+          {!isLoading && !isError && reports.length > 0 && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {paginatedReports.map((report) => (
+                {reports.map((report) => (
                   <ReportCard key={report.id} report={report} />
                 ))}
               </div>
